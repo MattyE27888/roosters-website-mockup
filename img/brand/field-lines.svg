@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350">
+<defs><clipPath id="oval"><ellipse cx="540" cy="880" rx="585" ry="720"/></clipPath></defs>
+<ellipse cx="540" cy="880" rx="585" ry="720" fill="none" stroke="#ffffff" stroke-opacity="0.32" stroke-width="4"/>
+<rect x="315.0" y="655.0" width="450" height="450" fill="none" stroke="#ffffff" stroke-opacity="0.32" stroke-width="4"/>
+<circle cx="540" cy="880" r="45" fill="none" stroke="#ffffff" stroke-opacity="0.32" stroke-width="4"/>
+<circle cx="540" cy="880" r="13.5" fill="none" stroke="#ffffff" stroke-opacity="0.32" stroke-width="4"/>
+<line x1="450" y1="880" x2="630" y2="880" fill="none" stroke="#ffffff" stroke-opacity="0.32" stroke-width="4"/>
+<circle cx="540" cy="160" r="450" fill="none" stroke="#ffffff" stroke-opacity="0.32" stroke-width="4" clip-path="url(#oval)"/><circle cx="540" cy="1600" r="450" fill="none" stroke="#ffffff" stroke-opacity="0.32" stroke-width="4" clip-path="url(#oval)"/>
+<rect x="511.2" y="160" width="57.6" height="81" fill="none" stroke="#ffffff" stroke-opacity="0.32" stroke-width="4"/><rect x="511.2" y="1519" width="57.6" height="81" fill="none" stroke="#ffffff" stroke-opacity="0.32" stroke-width="4"/>
+</svg>

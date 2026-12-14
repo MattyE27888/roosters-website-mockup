@@ -1,0 +1,14 @@
+{
+  "tenant": "afl",
+  "season": "2027",
+  "organisationIds": [],
+  "clubMatch": "Singleton",
+  "teamNameStrip": "\\s+(AFC|FC|Football Club|Senior|Seniors|Men'?s?|Women'?s?|Plate|Cup|Black Diamond|Under\\s*\\d+s?|U\\d+\\w*|Girls|Boys|Mixed|Youth)\\b.*$",
+  "grades": {
+    "women": "Women",
+    "men": "\\bMen",
+    "u13g": "(Under 13|U13).*Girls|Girls.*(Under 13|U13)",
+    "u12": "Under 12|U12",
+    "u10": "Under 10|U10"
+  }
+}
