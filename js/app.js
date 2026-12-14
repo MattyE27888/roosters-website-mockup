@@ -285,6 +285,7 @@
       <div class="grid g4">${C.programs.map(p => `<a class="card prog" href="${p.link}"><div class="photo" style="background-image:url('${p.photo}')"></div>
         <div class="body"><h3 class="din">${p.title}</h3><div class="sub">${p.sub}</div><p>${p.text}</p></div></a>`).join("")}</div>
     </div></section>
+    ${merchHome()}
     ${gallery()}
     ${insta()}`;
   }
@@ -340,6 +341,7 @@
       <div class="head"><h2 class="din">Match reports and news</h2><a class="more" href="#news">All news</a></div>
       <div class="grid g3">${allNews().slice(0, 3).map(n => newsCard(n, true)).join("")}</div>
     </div></section>
+    ${merchHome()}
     ${gallery()}
     ${insta()}`;
   }
@@ -532,7 +534,7 @@
 
     <section class="sec paper2"><div class="wrap" style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;justify-content:space-between">
       <p style="font-weight:600">Premierships, life members and more, plus the rules we all play by.</p>
-      <div class="btns"><a class="btn red" href="#honours">Honour boards</a><a class="btn" href="#conduct">Code of conduct</a><a class="btn" href="#shop">Club shop</a><a class="btn ghost" href="https://www.singletonroosters.com.au/?page_id=1425" target="_blank" rel="noopener">Constitution</a></div>
+      <div class="btns"><a class="btn red" href="#honours">Honour boards</a><a class="btn" href="#conduct">Code of conduct</a><a class="btn" href="#shop">Club merch</a><a class="btn ghost" href="https://www.singletonroosters.com.au/?page_id=1425" target="_blank" rel="noopener">Constitution</a></div>
     </div></section>`;
   }
 
@@ -693,18 +695,29 @@
     </div></section>`;
   }
 
-  function shop() {
-    const SH = C.shop;
-    const buy = it => SH.url
-      ? `<a class="btn red" href="${SH.url}" target="_blank" rel="noopener">Buy</a>`
+  /* one item card, used on the shop page and the homepage */
+  function shopCard(it) {
+    const buy = C.shop.url
+      ? `<a class="btn red" href="${C.shop.url}" target="_blank" rel="noopener">Buy</a>`
       : `<a class="btn red" href="#contact-merch" data-msg="${esc(`I'd like to order: ${it.name}. Size: `)}">Order</a>`;
-    return pageHead("Club shop", "Wear the red and white. Every sale goes back into the club.", "dark") + `
-    <section class="sec"><div class="wrap">
-      ${sampleNote("Made-up items and prices, to show the layout. Real gear would have photos.")}
-      <div class="grid g3 shop">${SH.items.map(it => `<div class="card shop-item">
+    return `<div class="card shop-item">
         <div class="shop-pic ${it.colour}"><span class="crest"><img src="img/brand/Roosters-crest-transparent.png" alt=""></span><span class="din">${esc(it.name)}</span></div>
         <div class="shop-body"><div><b>${esc(it.name)}</b><span>${esc(it.sizes)}</span></div><div class="shop-price din">${esc(it.price)}</div></div>
-        <div class="shop-buy">${buy(it)}</div></div>`).join("")}</div>
+        <div class="shop-buy">${buy}</div></div>`;
+  }
+  function merchHome() {
+    return `<section class="sec red"><div class="lines"></div><div class="wrap">
+      <div class="head"><div><span class="caps kicker">Wear the red and white</span><h2 class="din">Club merch</h2></div><a class="more" href="#shop">See it all</a></div>
+      <div class="grid g4 shop">${C.shop.items.slice(0, 4).map(shopCard).join("")}</div>
+      <div class="btns" style="margin-top:26px"><a class="btn paper" href="#shop">Visit the shop</a></div>
+    </div></section>`;
+  }
+  function shop() {
+    const SH = C.shop;
+    return pageHead("Club merch", "Wear the red and white. Every sale goes back into the club.", "dark") + `
+    <section class="sec"><div class="wrap">
+      ${sampleNote("Made-up items and prices, to show the layout. Real gear would have photos.")}
+      <div class="grid g3 shop">${SH.items.map(shopCard).join("")}</div>
     </div></section>
 
     <section class="sec paper2"><div class="wrap">

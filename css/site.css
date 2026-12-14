@@ -454,3 +454,14 @@ footer .song-line { font-family: "Anton", sans-serif; text-transform: uppercase;
 .shop-price { font-size: 34px; color: var(--red); line-height: 1; }
 .shop-buy { padding: 8px 20px 20px; }
 @media (max-width: 620px) { .shop-pic { aspect-ratio: 16 / 9; } }
+/* merch on the homepage: the red section needs the item cards to stand off it */
+.sec.red .shop-pic.red { background: var(--black); }
+.sec.red .shop-item { box-shadow: 0 6px 0 rgba(0,0,0,.25); }
+.shop-item { color: var(--black); }
+.shop-item .shop-body span { color: #666; }
+.g4.shop .shop-pic .din { font-size: clamp(28px, 2.4vw, 34px); line-height: .95; }
+.g4.shop .shop-pic .crest img { height: 38px; }
+@media (max-width: 620px) {
+  .g4.shop { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 14px; margin: 0 calc(-1 * var(--gut)); padding: 0 var(--gut) 10px; scroll-padding-left: var(--gut); }
+  .g4.shop .shop-item { flex: 0 0 72%; scroll-snap-align: start; }
+}
