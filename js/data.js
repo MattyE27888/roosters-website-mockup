@@ -87,14 +87,14 @@ window.CLUB = {
      "Cheer for both teams, and leave the coaching to the coaches and the umpiring to the umpires. Junior umpires are often kids themselves. Have a read of our <a href=\"#conduct\">code of conduct</a>."]
   ],
 
-  /* What the club stands for. DRAFT for the committee, based on the objectives in the constitution. */
+  /* About the club. DRAFT for the committee, based on the objectives in the constitution. */
   ethos: {
-    intro: "Our constitution says the club is here to promote footy, to teach a fair sense of play and a love of sport, and to help the whole community get fitter. Day to day, that looks like this.",
+    intro: "Our constitution says the club is here to promote footy, to teach a fair sense of play and a love of sport, and to help the whole community get fitter.",
     points: [
-      ["Everyone's welcome", "You don't need to have played before. There's a place for you whether you play, coach, volunteer or come and watch."],
-      ["We play it clean", "It's in the club song. We play hard, we play fair, and we respect the umpires and the other team."],
-      ["Kids come first", "Junior footy should be fun and safe, and girls get the same go as boys."],
-      ["It all goes back into the club", "We're a not-for-profit. Every dollar from sponsors, fees and the canteen goes back into footy in Singleton."]
+      ["New players", "You don't need to have played before. If you'd rather not play, we always need coaches and volunteers."],
+      ["On the field", "The club song says we play it clean. We respect the umpires and the other team."],
+      ["Juniors", "Junior footy should be fun and safe. Girls get the same go as boys."],
+      ["Money", "We're a not-for-profit. What comes in from sponsors, fees and the canteen goes back into footy in Singleton."]
     ]
   },
 
@@ -116,7 +116,7 @@ window.CLUB = {
       "Make it fun, and give every kid a fair go on game day.",
       "Hold a current Working With Children Check if you coach or help with juniors.",
       "Teach the rules and safe tackling.",
-      "Set the example on the boundary. Kids copy what they see."
+      "Set a good example on the boundary."
     ]]
   ],
 
@@ -125,7 +125,7 @@ window.CLUB = {
   playerSponsorship: {
     price: "",
     includes: [
-      ["Your logo on their page", "Every senior player has a page on this site, with their games, goals and a few facts. Your logo goes on it for the season."],
+      ["Your logo on their page", "Each senior player has a page on this site with their games and goals. Your logo goes on it for the season."],
       ["A thank-you post", "We'll thank you on Facebook and Instagram when the sponsorship starts. Our posts reach about 3,500 followers."],
       ["Their milestone posts", "If your player hits 50, 100 or 200 games, your logo goes on the milestone graphic."],
       ["The sponsors page", "You're listed with our other player sponsors, and your logo goes in the strip at the bottom of every page."]

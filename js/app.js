@@ -116,12 +116,9 @@
     const team = k === "women" ? "Roosterettes" : "Roosters";
     const where = r.home ? "at Rose Point Oval" : `at ${r.ground}`;
     let title;
-    if (m >= 40) title = `${team} too good for ${r.opp}`;
-    else if (m >= 13) title = `${team} get the points against ${r.opp}`;
-    else if (m > 0) title = `${team} hold on against ${r.opp}`;
-    else if (m === 0) title = `Honours even with ${r.opp}`;
-    else if (m > -13) title = `${team} go down narrowly to ${r.opp}`;
-    else title = `${r.opp} too strong for the ${team}`;
+    if (m > 0) title = `${team} beat ${r.opp} by ${m}`;
+    else if (m === 0) title = `${team} draw with ${r.opp}`;
+    else title = `${team} lose to ${r.opp} by ${-m}`;
     const score = `${res.us} (${us}) to ${res.them} (${them})`;
     const who = k === "women" ? "The Roosterettes" : "Our senior men";
     const body = [];
@@ -164,8 +161,7 @@
     ? "Made-up games, scores and players, to show how this page works in season."
     : "The 2027 draw isn't out yet. This shows how the page will look in season, with made-up games.";
   const pageHead = (title, text, cls = "", extra = "") =>
-    `<section class="ph ${cls}"><div class="lines"></div><div class="wrap"><h1 class="din">${title}</h1>${text ? `<p>${text}</p>` : ""}${extra}</div>
-     <img class="ball" src="img/brand/ball.svg" alt=""></section>`;
+    `<section class="ph ${cls}"><div class="lines"></div><div class="wrap"><h1 class="din">${title}</h1>${text ? `<p>${text}</p>` : ""}${extra}</div></section>`;
 
   function newsCard(n, wide) {
     return `<a class="card news-card" href="#news-${n.slug}">
@@ -216,8 +212,8 @@
   function insta() {
     const imgs = ["community-training", "auskick-rego", "coach-sam", "coach-mal", "which-program", "committee"];
     return `<section class="sec paper2"><div class="wrap">
-      <div class="head"><div><span class="caps kicker">@singletonroostersafc</span><h2 class="din">On Instagram</h2></div>
-      <a class="more" href="${C.instagram}" target="_blank" rel="noopener">Follow us</a></div>
+      <div class="head"><h2 class="din">On Instagram</h2>
+      <a class="more" href="${C.instagram}" target="_blank" rel="noopener">Follow @singletonroostersafc</a></div>
       <div class="insta">${imgs.map(i => `<a href="${C.instagram}" target="_blank" rel="noopener" style="background-image:url('img/news/${i}.jpg')" aria-label="Instagram post"></a>`).join("")}</div>
     </div></section>`;
   }
@@ -232,10 +228,9 @@
     return `
     <section class="hero"><div class="lines"></div><div class="wrap">
       <div>
-        <span class="caps kicker">Singleton Roosters AFC, since 1982</span>
-        <h1 class="din">The good old<br><span class="blk">Red and Whites</span></h1>
+        <h1 class="din">The good old<br>Red and Whites</h1>
         <div class="bar">Preseason is on now</div>
-        <p class="lead">Men's and women's teams on Saturdays, junior teams on Sundays, and Auskick and Superkick on Thursday afternoons. New players are always welcome.</p>
+        <p class="lead">Men's and women's teams on Saturdays, junior teams on Sundays, and Auskick and Superkick on Thursday afternoons.</p>
         <div class="btns"><a class="btn" href="#join">Come to training</a><a class="btn paper" href="#juniors">Auskick and Superkick</a></div>
       </div>
       <div class="art">
@@ -281,7 +276,7 @@
     </div></section>
 
     <section class="sec paper2"><div class="wrap">
-      <div class="head"><div><span class="caps kicker">Everyone's welcome</span><h2 class="din">Play with us</h2></div><a class="more" href="#join">How to join</a></div>
+      <div class="head"><h2 class="din">Play with us</h2><a class="more" href="#join">How to join</a></div>
       <div class="grid g4">${C.programs.map(p => `<a class="card prog" href="${p.link}"><div class="photo" style="background-image:url('${p.photo}')"></div>
         <div class="body"><h3 class="din">${p.title}</h3><div class="sub">${p.sub}</div><p>${p.text}</p></div></a>`).join("")}</div>
     </div></section>
@@ -293,15 +288,13 @@
   function homeGame() {
     const nr = nextRound(), lr = lastRound();
     const g = GAMES.filter(x => x.round === nr.round);
-    const sat = D(nr.date);
     const bens = S.players.find(p => p.milestone);
     const kick = { men: goalKickers("men")[0], women: goalKickers("women")[0] };
     return `
     <section class="hero"><div class="lines"></div><div class="wrap">
       <div>
-        <span class="caps kicker">Round ${nr.round}, ${DAYL[sat.getDay()]} ${sat.getDate()} ${MONL[sat.getMonth()]}</span>
-        <h1 class="din">Game<span class="blk"> day</span></h1>
-        <div class="bar">${nr.home ? "Home" : "Away"} v ${esc(nr.opp)}</div>
+        <h1 class="din">Game day</h1>
+        <div class="bar">Round ${nr.round}, ${nr.home ? "home" : "away"} v ${esc(nr.opp)}</div>
         <p class="lead">${fmt(nr.date, true)} at ${esc(nr.home ? C.ground : nr.ground)}. Canteen and bar open from 11am. Juniors play on Sunday.</p>
         <div class="btns"><a class="btn" href="#fixtures">Full fixture</a></div>
       </div>
@@ -312,7 +305,7 @@
     </div></section>
 
     <section class="sec" style="padding-top:70px"><div class="wrap">
-      <div class="head"><div><span class="caps kicker">Saturday ${D(lr.date).getDate()} ${MONL[D(lr.date).getMonth()]}</span><h2 class="din">Round ${lr.round} results</h2></div><a class="more" href="#fixtures">All results</a></div>
+      <div class="head"><h2 class="din">Round ${lr.round} results</h2><a class="more" href="#fixtures">All results</a></div>
       ${sourceNote()}
       <div class="grid g2" style="gap:30px">${["women", "men"].filter(k => lr[k]).map(k => scoreCard(lr, k)).join("")}</div>
     </div></section>
@@ -332,7 +325,7 @@
 
     <section class="sec red"><div class="lines"></div><div class="wrap ms-grid">
       <div class="roundel" style="width:250px;height:250px;transform:rotate(-8deg)"><div class="din" style="font-size:120px;line-height:.9">${bens.milestone}</div><div class="caps" style="color:var(--red)">Games</div></div>
-      <div><span class="caps kicker">Milestone this Saturday</span><h2 class="din" style="font-size:clamp(48px,7vw,96px)">${esc(bens.name)}</h2>
+      <div><h2 class="din" style="font-size:clamp(48px,7vw,96px)">${esc(bens.name)}</h2>
         <p style="font-size:18px;max-width:560px;margin:12px 0 22px">${esc(bens.name.split(" ")[0])} plays his ${bens.milestone}th game for the club against ${esc(nr.opp)} on Saturday. Come down early and help form the guard of honour.</p>
         <div class="btns"><a class="btn" href="#player-${slug(bens.name)}">${esc(bens.name.split(" ")[0])}'s profile</a></div></div>
     </div></section>
@@ -353,7 +346,7 @@
     const byRound = {};
     list.forEach(g => (byRound[g.round] = byRound[g.round] || []).push(g));
     const chip = (k, l) => `<button class="${fxGrade === k ? "on" : ""}" data-fx="${k}">${l}</button>`;
-    return pageHead("Fixtures and results", "Every Roosters game in one place, with scores as they come in. Tap Add on any game to put it in your calendar.", "dark") + `
+    return pageHead("Fixtures and results", "Tap Add to calendar on a game to save it to your phone.", "dark") + `
     <section class="sec"><div class="wrap">
       ${sourceNote()}
       <div class="chips">${chip("all", "All teams")}${Object.entries(G).map(([k, g]) => chip(k, g.label)).join("")}</div>
@@ -377,7 +370,7 @@
   let ladTab = "men";
   function ladderPage() {
     const kick = goalKickers(ladTab).slice(0, 8);
-    return pageHead("Ladder", "Where we sit in the Black Diamond Plate competitions, updated after every round.") + `
+    return pageHead("Ladder", "Black Diamond Men's Plate and Women's Plate.") + `
     <section class="sec"><div class="wrap">
       ${sourceNote()}
       <div class="tabs"><button class="${ladTab === "men" ? "on" : ""}" data-lad="men">Men's Plate</button><button class="${ladTab === "women" ? "on" : ""}" data-lad="women">Women's Plate</button></div>
@@ -398,7 +391,7 @@
   function players() {
     const list = S.players.filter(p => plTab === "all" || p.grade === plTab);
     const tab = (k, l) => `<button class="${plTab === k ? "on" : ""}" data-pl="${k}">${l}</button>`;
-    return pageHead("Meet the players", "Every senior player gets a page with their games, goals and a few things you didn't know about them.", "dark") + `
+    return pageHead("Meet the players", "Tap a player to see their games and goals.", "dark") + `
     <section class="sec"><div class="wrap">
       ${sampleNote("These players are made up. Real profiles would use each player's photo, added once they've said yes.")}
       <div class="tabs">${tab("all", "Everyone")}${tab("men", "Senior Men")}${tab("women", "Roosterettes")}</div>
@@ -438,7 +431,7 @@
 
   function newsPage() {
     const n = allNews();
-    return pageHead("News", "Club news, match reports and what's coming up.") + `
+    return pageHead("News", "") + `
     <section class="sec"><div class="wrap"><div class="grid g3">${n.map(x => newsCard(x)).join("")}</div></div></section>`;
   }
   function article(id) {
@@ -452,7 +445,7 @@
       ${n.auto ? `<div class="auto">${LIVE ? "The website wrote this report from the PlayHQ score." : `<span class="sample">Sample</span> This report was written by the website from the scores, goal kickers and player of the match. On the real site the score comes from PlayHQ, and goal kickers and best players can be added after the game.`}</div>` : ""}
       ${n.body.map(p => `<p>${esc(p)}</p>`).join("")}
       <div class="img"><img src="${n.img}" alt=""></div>
-      <p style="font-size:15px">Questions? Email <a href="mailto:${C.email}">${C.email}</a></p>
+      <p style="font-size:15px">Got a question? <a href="#contact">Send us a message</a>.</p>
     </div>
     <h2 class="din" style="font-size:44px;margin:60px 0 18px">More news</h2>
     <div class="grid g3">${more.map(x => newsCard(x)).join("")}</div></div></section>`;
@@ -487,7 +480,7 @@
     </div></section>
 
     <section class="sec"><div class="wrap">
-      <div class="head"><div><span class="caps kicker">Sundays</span><h2 class="din">Junior teams</h2></div><a class="more" href="#fixtures" data-fxset="u12">Junior fixtures</a></div>
+      <div class="head"><h2 class="din">Junior teams</h2><a class="more" href="#fixtures" data-fxset="u12">Junior fixtures</a></div>
       <div class="grid g2" style="align-items:center">
         <div class="card photo" style="aspect-ratio:3/2;background-image:url('img/photos/junior-girls.jpg')"></div>
         <div class="people" style="grid-template-columns:1fr">
@@ -500,7 +493,7 @@
     </div></section>
 
     <section class="sec paper2" id="faq"><div class="wrap">
-      <div class="head"><div><span class="caps kicker">For parents</span><h2 class="din">Your questions</h2></div><a class="more" href="#conduct">Code of conduct</a></div>
+      <div class="head"><h2 class="din">Questions parents ask</h2><a class="more" href="#conduct">Code of conduct</a></div>
       ${draftNote("Answers for the junior committee to check before this goes live.")}
       <div class="faq">${C.faq.map(([q, a], i) => `<details${i === 0 ? " open" : ""}><summary>${esc(q)}</summary><p>${a}</p></details>`).join("")}</div>
       <p style="margin-top:26px">Got a question that isn't here? <a href="#contact-juniors">Send us a message</a>.</p>
@@ -508,7 +501,7 @@
   }
 
   function club() {
-    return pageHead("Our club", "Footy in Singleton since 1982.", "dark") + `
+    return pageHead("Our club", "Founded in 1982.", "dark") + `
     <section class="sec"><div class="wrap grid g2" style="gap:50px;align-items:center">
       <div>${C.history.map(p => `<p style="font-size:17px;margin-bottom:16px">${esc(p)}</p>`).join("")}</div>
       <div class="grid" style="gap:16px"><div class="card photo" style="aspect-ratio:16/10;background-image:url('img/photos/team-men.jpg')"></div>
@@ -516,11 +509,11 @@
     </div></section>
 
     <section class="sec red"><div class="lines"></div><div class="wrap grid g2 ethos-grid">
-      <div><div class="head"><h2 class="din">What we stand for</h2></div>
+      <div><div class="head"><h2 class="din">What we're about</h2></div>
         ${draftNote("Wording for the committee to agree on.")}
         <p style="font-size:17px;margin-bottom:22px">${esc(C.ethos.intro)}</p>
         <div class="ethos">${C.ethos.points.map(([h, t]) => `<div><h3 class="din">${esc(h)}</h3><p>${esc(t)}</p></div>`).join("")}</div></div>
-      <div class="song-card card"><span class="caps kicker">Club song</span><div class="song">${C.song.map(l => `<span>${esc(l)}</span>`).join("")}</div></div>
+      <div class="song-card card"><h3 class="din">Club song</h3><div class="song">${C.song.map(l => `<span>${esc(l)}</span>`).join("")}</div></div>
     </div></section>
 
     <section class="sec"><div class="wrap">
@@ -532,15 +525,15 @@
     </div></section>
 
 
-    <section class="sec paper2"><div class="wrap" style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;justify-content:space-between">
-      <p style="font-weight:600">Premierships, life members and more, plus the rules we all play by.</p>
+    <section class="sec paper2"><div class="wrap">
+      <div class="head"><h2 class="din">More about the club</h2></div>
       <div class="btns"><a class="btn red" href="#honours">Honour boards</a><a class="btn" href="#conduct">Code of conduct</a><a class="btn" href="#shop">Club merch</a><a class="btn ghost" href="https://www.singletonroosters.com.au/?page_id=1425" target="_blank" rel="noopener">Constitution</a></div>
     </div></section>`;
   }
 
   function sponsors() {
     const tile = ([n, f]) => `<div class="card sp-tile"><img src="img/sponsors/${f}" alt="${esc(n)}" loading="lazy"><span>${esc(n)}</span></div>`;
-    return pageHead("Our sponsors", "These businesses keep footy going in Singleton. Please give them your business.") + `
+    return pageHead("Our sponsors", "") + `
     <section class="sec"><div class="wrap">
       <div class="head"><h2 class="din">Major sponsors</h2></div>
       <div class="sp-major">${C.sponsors.major.map(s => `<div class="card"><img src="img/sponsors/${s.logo}" alt="${esc(s.name)}"><b style="font-size:18px">${esc(s.name)}</b><span style="color:#666;font-size:14px">${esc(s.note)}</span></div>`).join("")}</div>
@@ -557,7 +550,7 @@
   }
 
   function join() {
-    return pageHead("Come and play", "Men, women and kids of all ages. You don't need to have played before.", "dark") + `
+    return pageHead("Come and play", "You don't need to have played before.", "dark") + `
     <section class="sec"><div class="wrap">
       <div class="grid g4">
         <div class="card reg"><span class="caps red-text">Saturdays</span><h3 class="din">Senior Men</h3><p>Coached by Sam Howard. 2027 rego opens on PlayHQ soon. Come to preseason in the meantime.</p>
@@ -587,7 +580,7 @@
       <div><h2 class="din" style="font-size:clamp(44px,6vw,76px)">Not a player?</h2>
         <p style="font-size:18px;margin:14px 0 24px">The club runs on volunteers. The canteen, goal umpiring, timekeeping and running water all need a hand on game day.</p>
         <a class="btn" href="#contact-volunteering">Put your hand up</a></div>
-      <div class="card photo" style="aspect-ratio:4/3;background-image:url('img/photos/women-chaired.jpg');transform:rotate(3deg)"></div>
+      <div class="card photo" style="aspect-ratio:4/3;background-image:url('img/photos/women-chaired.jpg')"></div>
     </div></section>
 
     <section class="sec dark"><div class="wrap">
@@ -614,7 +607,7 @@
   function contact(topic) {
     if (!TOPICS.some(([k]) => k === topic)) topic = "general";
     const msg = prefill.topic === topic ? prefill.text : "";
-    return pageHead("Contact us", "Send us a message and it goes straight to the club's email. We'll get back to you as soon as we can.", "dark") + `
+    return pageHead("Contact us", "This form goes to the club's email.", "dark") + `
     <section class="sec"><div class="wrap contact-grid">
       <form class="card contact-form" novalidate>
         <label>Your name<input name="name" autocomplete="name" required></label>
@@ -667,7 +660,7 @@
     const PS = C.playerSponsorship;
     const open = S.players.filter(p => !p.sponsor);
     const taken = S.players.filter(p => p.sponsor);
-    return pageHead("Sponsor a player", "Back one of our players for the season. It's an easy way for a local business, or a family, to get behind the club.", "red") + `
+    return pageHead("Sponsor a player", "A business or a family can sponsor one player for the season.", "red") + `
     <section class="sec"><div class="wrap">
       ${draftNote("The price and what's included are for the committee to decide.")}
       <div class="ps-top">
@@ -682,7 +675,7 @@
     </div></section>
 
     <section class="sec"><div class="wrap">
-      <div class="head"><div><span class="caps kicker">Up for grabs</span><h2 class="din">Players without a sponsor</h2></div><a class="more" href="#players">All players</a></div>
+      <div class="head"><h2 class="din">Players without a sponsor</h2><a class="more" href="#players">All players</a></div>
       ${sampleNote("Made-up players, to show how this works. The real list would update itself as players are sponsored.")}
       <div class="grid g4">${open.map(p => `<div class="card ps-player"><a class="pl" href="#player-${slug(p.name)}"><div class="face ${p.grade} card"><span class="crest"><img src="img/brand/Roosters-crest-transparent.png" alt=""></span><span class="no">${p.no}</span></div></a>
         <div class="ps-body"><b>${esc(p.name)}</b><span>${p.grade === "women" ? "Roosterettes" : "Senior Men"}, ${esc(p.pos.toLowerCase())}</span>
@@ -707,14 +700,14 @@
   }
   function merchHome() {
     return `<section class="sec red"><div class="lines"></div><div class="wrap">
-      <div class="head"><div><span class="caps kicker">Wear the red and white</span><h2 class="din">Club merch</h2></div><a class="more" href="#shop">See it all</a></div>
+      <div class="head"><h2 class="din">Club merch</h2><a class="more" href="#shop">See it all</a></div>
       <div class="grid g4 shop">${C.shop.items.slice(0, 4).map(shopCard).join("")}</div>
       <div class="btns" style="margin-top:26px"><a class="btn paper" href="#shop">Visit the shop</a></div>
     </div></section>`;
   }
   function shop() {
     const SH = C.shop;
-    return pageHead("Club merch", "Wear the red and white. Every sale goes back into the club.", "dark") + `
+    return pageHead("Club merch", "", "dark") + `
     <section class="sec"><div class="wrap">
       ${sampleNote("Made-up items and prices, to show the layout. Real gear would have photos.")}
       <div class="grid g3 shop">${SH.items.map(shopCard).join("")}</div>
@@ -728,7 +721,7 @@
   }
 
   function honours() {
-    return pageHead("Honour boards", "Premierships, life members and the people who've made the club.", "dark") + `
+    return pageHead("Honour boards", "", "dark") + `
     <section class="sec red"><div class="lines"></div><div class="wrap">
       <div class="head"><h2 class="din">Premierships</h2></div>
       <div class="grid g2" style="gap:40px">
@@ -751,7 +744,7 @@
   }
 
   function conduct() {
-    return pageHead("Code of conduct", "How we expect everyone at the Roosters to behave, at training, on game day and online.") + `
+    return pageHead("Code of conduct", "") + `
     <section class="sec"><div class="wrap">
       ${draftNote("For the committee to approve before this goes live.")}
       <div class="grid g3 conduct">${C.conduct.map(([who, rules]) => `<div class="card"><h3 class="din">${esc(who)}</h3><ul>${rules.map(r => `<li>${esc(r)}</li>`).join("")}</ul></div>`).join("")}</div>
