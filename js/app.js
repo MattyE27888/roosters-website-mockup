@@ -169,17 +169,6 @@
       <div class="body"><div class="row"><span class="tag ${n.auto ? "" : "red"}">${esc(n.tag)}</span><span class="date">${fmtYear(n.date)}</span></div>
       <h3>${esc(n.title)}</h3></div></a>`;
   }
-  function scoreCard(r, k, dark) {
-    const res = r[k], ut = total(res.us), tt = total(res.them), x = result({ ut, tt });
-    return `<div class="card score-card">
-      <div class="stamp"><span class="tag ${x.wl === "W" ? "red" : ""}">${x.text}</span></div>
-      <div class="top-row"><span class="caps red-text">${G[k].label}</span></div>
-      <div class="sb-row us"><span class="team">Roosters</span><span class="gb">${res.us}</span><span class="tot">${ut}</span></div>
-      <div class="sb-row"><span class="team">${esc(fxFor(r, k).opp)}</span><span class="gb">${res.them}</span><span class="tot">${tt}</span></div>
-      ${res.best || res.goals ? `<div class="extra">${res.best ? `<b>Player of the match:</b> ${esc(res.best)}<br>` : ""}${res.goals ? `<b>Goals:</b> ${esc(res.goals)}` : ""}</div>` : ""}
-      <div style="margin-top:14px"><a class="caps" style="font-size:12px;text-decoration:none;border-bottom:3px solid var(--red)" href="#news-r${r.round}-${k}">Match report</a></div>
-    </div>`;
-  }
   function ladderTable(k, rows = null) {
     const L = ladder(k), show = rows ? L.slice(0, rows) : L;
     return `<table class="ladder"><thead><tr><th>#</th><th>Team</th><th>P</th><th class="hide-s">W</th><th class="hide-s">L</th><th class="hide-s">D</th>
@@ -190,11 +179,6 @@
         ${rows ? "" : `<td class="hide-s"><span class="form">${form(t, k).map(f => `<i class="${f}">${f}</i>`).join("")}</span></td>`}</tr>`).join("")}
       </tbody></table>`;
   }
-  function miniLadder(k) {
-    return `<table class="ladder"><thead><tr><th>#</th><th>Team</th><th>W-L</th><th>Pts</th></tr></thead><tbody>
-      ${ladder(k).slice(0, 5).map((t, i) => `<tr class="${t.team === "Singleton" ? "us" : ""}"><td>${i + 1}</td><td class="team">${t.team === "Singleton" ? "Roosters" : esc(t.team)}</td>
-        <td>${t.w}-${t.l}${t.d ? "-" + t.d : ""}</td><td class="pts">${t.pts}</td></tr>`).join("")}</tbody></table>`;
-  }
   const usPos = k => ladder(k).findIndex(t => t.team === "Singleton") + 1;
 
   function sponsorStrip() {
@@ -202,141 +186,98 @@
     const imgs = logos.map(([n, f]) => `<img src="img/sponsors/${f}" alt="${esc(n)}" loading="lazy">`).join("");
     return `<section class="spons-strip"><div class="caps label">Thanks to our sponsors</div><a href="#sponsors" style="display:block"><div class="marquee">${imgs}${imgs}</div></a></section>`;
   }
-  function gallery() {
-    const ph = ["women-rain-kick", "men-chaired", "women-tackle", "men-ruck", "women-chaired", "men-kick-close", "women-ruck", "pack-mark"];
-    return `<section class="sec dark"><div class="wrap">
-      <div class="head"><h2 class="din">Game day</h2><a class="more" href="${C.facebook}" target="_blank" rel="noopener">More photos on Facebook</a></div>
-      <div class="grid g4">${ph.map((p, i) => `<div class="card photo" style="aspect-ratio:4/5;background-image:url('img/photos/${p}.jpg')"></div>`).join("")}</div>
-    </div></section>`;
-  }
-  function insta() {
-    const imgs = ["community-training", "auskick-rego", "coach-sam", "coach-mal", "which-program", "committee"];
-    return `<section class="sec paper2"><div class="wrap">
-      <div class="head"><h2 class="din">On Instagram</h2>
-      <a class="more" href="${C.instagram}" target="_blank" rel="noopener">Follow @singletonroostersafc</a></div>
-      <div class="insta">${imgs.map(i => `<a href="${C.instagram}" target="_blank" rel="noopener" style="background-image:url('img/news/${i}.jpg')" aria-label="Instagram post"></a>`).join("")}</div>
+  /* ---------- pages ---------- */
+  /* ---------- home page: kept short and plain, so people can find training, games and rego ---------- */
+  const homeHero = h => `<section class="h-hero ${h.cls || ""}">
+      <div class="h-photo" style="background-image:url('${h.photo}')"></div>
+      <div class="wrap"><div class="h-words"><h1 class="din">${h.title}</h1><p>${h.text}</p><a class="btn paper" href="${h.link}">${h.label}</a></div></div>
+      ${h.stamp || ""}</section>`;
+  const homeHead = (title, link, label) =>
+    `<div class="h-head"><h2 class="din">${title}</h2>${link ? `<a class="h-more" href="${link}">${label}</a>` : ""}</div>`;
+  const homeNews = items => `<div class="h-news">${items.map(n => `<a href="${n.link || "#news-" + n.slug}">
+      ${n.number ? `<span class="pic num">${n.number}</span>` : `<span class="pic" style="background-image:url('${n.photo || n.img}')"></span>`}
+      <span><b>${esc(n.title)}</b><small>${n.note || fmtYear(n.date)}</small></span></a>`).join("")}</div>`;
+  function homePhotos() {
+    const ph = [["women-rain-kick", "A Roosterettes player kicking in the rain"], ["pack-mark", "Players going up for a mark in front of goal"],
+      ["women-ruck", "Two players contesting a ruck tap"], ["men-kick-2", "A senior men's player kicking"],
+      ["women-chaired", "The Roosterettes carrying a teammate off the ground"], ["men-mark", "A senior men's player reaching for a mark"]];
+    return `<section class="h-sec"><div class="wrap">
+      ${homeHead("Photos")}
+      <div class="h-photos" tabindex="0" role="group" aria-label="Photos, swipe sideways for more">${ph.map(([f, alt]) => `<img src="img/photos/${f}.jpg" alt="${alt}" loading="lazy">`).join("")}</div>
+      <p class="h-social">More on <a href="${C.facebook}" target="_blank" rel="noopener">Facebook</a> and <a href="${C.instagram}" target="_blank" rel="noopener">Instagram</a></p>
     </div></section>`;
   }
 
-  /* ---------- pages ---------- */
   function homeNow() {
     const t = today();
-    const next = C.upcoming.find(e => e.date >= t) || C.upcoming[C.upcoming.length - 1];
-    const days = Math.round((D(next.date) - D(t)) / 864e5);
-    const nd = D(next.date);
-    const news = C.news;
-    return `
-    <section class="hero"><div class="lines"></div><div class="wrap">
-      <div>
-        <h1 class="din">The good old<br>Red and Whites</h1>
-        <div class="bar">Preseason is on now</div>
-        <p class="lead">Men's and women's teams on Saturdays, junior teams on Sundays, and Auskick and Superkick on Thursday afternoons.</p>
-        <div class="btns"><a class="btn" href="#join">Come to training</a><a class="btn paper" href="#juniors">Auskick and Superkick</a></div>
-      </div>
-      <div class="art">
-        <div class="print"><div class="photo" style="background-image:url('img/photos/women-rain-kick.jpg')"></div></div>
-        <div class="sticker date-sticker"><div class="caps">Next up</div><div class="d">${nd.getDate()}</div><div class="m">${MON[nd.getMonth()]}</div></div>
-        <div class="roundel"><div class="big" style="font-size:38px">New<br>players<br><em>welcome</em></div></div>
-      </div>
+    const row = (day, title, when, text, link, label) => `<div class="row"><span class="day">${day}</span>
+      <div><h3>${esc(title)}</h3><p><strong>${esc(when)}</strong></p><p>${esc(text)}</p></div><a class="h-more" href="${link}" aria-label="${esc(label + ", " + title)}">${label}</a></div>`;
+    const daysTo = d => Math.round((D(d) - D(t)) / 864e5);
+    const events = C.upcoming.filter(e => e.date >= t).map(e => {
+      const n = daysTo(e.date), d = D(e.date);
+      return { n, html: row(`${d.getDate()} ${MON[d.getMonth()]}`, e.title, `${n === 0 ? "Today" : n === 1 ? "Tomorrow" : DAYL[d.getDay()]}, ${e.time}, ${e.where}`, e.text, e.link, e.label) };
+    });
+    const training = row("Tue, Thu", "Preseason training", "5:45 for 6pm, Rose Point Oval", "Men and women train at the same time.", "#join", "How to join");
+    /* anything in the next fortnight goes above training */
+    const list = [...events.filter(e => e.n <= 14).map(e => e.html), training, ...events.filter(e => e.n > 14).map(e => e.html)];
+    return `<div class="h-home">
+    ${homeHero({ photo: "img/photos/women-kick-close.jpg", title: "The good old<br>Red and Whites", text: "Preseason is on now, Tuesdays and Thursdays at Rose Point Oval.",
+      link: "#join", label: "Come to training", stamp: `<div class="roundel h-stamp">New<br>players<br>welcome</div>` })}
+
+    <section class="h-sec h-white"><div class="wrap">
+      ${homeHead("What's on")}
+      <div class="h-list">${list.join("")}</div>
     </div></section>
 
-    <div class="wrap strip"><div class="grid g3">
-      <div class="card rd">
-        <span class="caps">Next up</span>
-        <h3 class="din">${esc(next.title)}</h3>
-        <div class="when">${fmt(next.date, true)}, ${esc(next.time)}<br>${esc(next.where)}</div>
-        <div class="count">${days > 1 ? `${days}<small>days to go</small>` : days === 1 ? "Tomorrow" : "Tonight"}</div>
-        <p>${esc(next.text)}</p>
-        <div class="btns"><a class="btn paper" href="#news-${next.news}">Details</a></div>
-      </div>
-      <div class="card blk">
-        <span class="caps" style="color:var(--red-on-dark)">Preseason training</span>
-        <h3 class="din">Tuesdays and Thursdays</h3>
-        <div class="when">5:45 for 6pm, Rose Point Oval</div>
-        <p>Men and women train at the same time. New players are welcome, just come down.</p>
-        <div class="btns"><a class="btn red" href="#join">How to join</a></div>
-      </div>
-      <div class="card">
-        <span class="caps red-text">Juniors 2027</span>
-        <h3 class="din">Auskick and Superkick rego is open</h3>
-        <div class="when">Thursdays 5 to 6pm from 29 April. $100 for 15 sessions.</div>
-        <p>You can use an Active and Creative Kids voucher.</p>
-        <div class="btns"><a class="btn red" href="${C.playhq.auskick}" target="_blank" rel="noopener">Auskick, 5 to 6</a><a class="btn" href="${C.playhq.superkick}" target="_blank" rel="noopener">Superkick, 7 to 12</a></div>
-      </div>
-    </div></div>
-
-    <section class="sec"><div class="wrap">
-      <div class="head"><h2 class="din">Latest news</h2><a class="more" href="#news">All news</a></div>
-      <a class="card news-card news-feature" href="#news-${news[0].slug}" style="margin-bottom:22px">
-        <div class="img" style="background-image:url('${news[0].img}')"></div>
-        <div class="body"><div class="row"><span class="tag red">${news[0].tag}</span><span class="date">${fmtYear(news[0].date)}</span></div>
-        <h3>${esc(news[0].title)}</h3><p style="color:#444">${esc(news[0].body[0])}</p><span class="caps red-text" style="font-size:12px">Read more</span></div>
-      </a>
-      <div class="grid g3">${news.slice(1, 4).map(n => newsCard(n)).join("")}</div>
+    <section class="h-sec"><div class="wrap">
+      ${homeHead("News", "#news", "All news")}
+      ${homeNews(C.news.slice(0, 3))}
     </div></section>
 
-    <section class="sec paper2"><div class="wrap">
-      <div class="head"><h2 class="din">Play with us</h2><a class="more" href="#join">How to join</a></div>
-      <div class="grid g4">${C.programs.map(p => `<a class="card prog" href="${p.link}"><div class="photo" style="background-image:url('${p.photo}')"></div>
-        <div class="body"><h3 class="din">${p.title}</h3><div class="sub">${p.sub}</div><p>${p.text}</p></div></a>`).join("")}</div>
+    <section class="h-sec h-white"><div class="wrap h-play">
+      <img src="img/photos/men-chaired.jpg" alt="A senior men's player carried off by two teammates" loading="lazy">
+      <div>${homeHead("Play with us")}
+      <div class="h-teams">${C.programs.map(p => `<a href="${p.link.replace("#/", "#")}"><b>${p.title}</b><small>${p.sub}</small></a>`).join("")}</div></div>
     </div></section>
-    ${merchHome()}
-    ${gallery()}
-    ${insta()}`;
+    ${homePhotos()}</div>`;
   }
 
   function homeGame() {
     const nr = nextRound(), lr = lastRound();
-    const g = GAMES.filter(x => x.round === nr.round);
-    const bens = S.players.find(p => p.milestone);
-    const kick = { men: goalKickers("men")[0], women: goalKickers("women")[0] };
-    return `
-    <section class="hero"><div class="lines"></div><div class="wrap">
-      <div>
-        <h1 class="din">Game day</h1>
-        <div class="bar">Round ${nr.round}, ${nr.home ? "home" : "away"} v ${esc(nr.opp)}</div>
-        <p class="lead">${fmt(nr.date, true)} at ${esc(nr.home ? C.ground : nr.ground)}. Canteen and bar open from 11am. Juniors play on Sunday.</p>
-        <div class="btns"><a class="btn" href="#fixtures">Full fixture</a></div>
-      </div>
-      <div class="art" style="min-height:0;height:auto">
-        <div class="gd-games">${g.map(x => `<div class="gd-game"><span class="g">${G[x.grade].label}</span><span class="t">${x.time.replace(":00", "")}</span>
-          <span class="meta">${fmt(x.date)}, v ${esc(x.opp)}${x.home ? ' <span class="tag red">Home</span>' : ""}<a href="${gcal(x)}" target="_blank" rel="noopener">Add</a></span></div>`).join("")}</div>
-      </div>
-    </div></section>
+    const days = {};
+    const start = g => { const m = (g.time || "").match(/(\d+):(\d+)(am|pm)/); return m ? (+m[1] % 12 + (m[3] === "pm" ? 12 : 0)) * 60 + +m[2] : 1440; };
+    GAMES.filter(x => x.round === nr.round).sort((a, b) => a.date.localeCompare(b.date) || start(a) - start(b)).forEach(g => (days[g.date] = days[g.date] || []).push(g));
+    const ms = S.players.find(p => p.milestone);
+    const news = reports().slice(0, 2).map(r => ({ ...r, photo: r.img }));
+    if (ms && !LIVE) news.unshift({ title: `${ms.name} plays game ${ms.milestone} on Saturday`, note: "Get there early for the guard of honour", number: ms.milestone, link: `#player-${slug(ms.name)}` });
+    const grades = ["women", "men"];
+    return `<div class="h-home">
+    ${homeHero({ cls: "game", photo: "img/photos/men-ruck.jpg", title: "Game day", text: `Round ${nr.round} v ${esc(nr.opp)}, ${fmt(nr.date, true)} at ${esc(nr.home ? C.ground : nr.ground)}. Canteen and bar open from 11am.`,
+      link: "#fixtures", label: "Full fixture" })}
 
-    <section class="sec" style="padding-top:70px"><div class="wrap">
-      <div class="head"><h2 class="din">Round ${lr.round} results</h2><a class="more" href="#fixtures">All results</a></div>
+    <section class="h-sec h-white"><div class="wrap">
+      ${homeHead("This weekend")}
       ${sourceNote()}
-      <div class="grid g2" style="gap:30px">${["women", "men"].filter(k => lr[k]).map(k => scoreCard(lr, k)).join("")}</div>
+      <div class="h-days">${Object.entries(days).map(([d, gs]) => {
+        const one = gs.every(g => g.ground === gs[0].ground);   /* name the ground once if they're all at the same one */
+        return `<div><h3>${fmt(d, true)}${one ? `, ${esc(gs[0].ground)}` : ""}</h3><div class="h-games">
+        ${gs.map(g => `<div class="row"><span class="day">${(g.time || "Time to come").replace(":00", "")}</span><div><b>${G[g.grade].label}</b><small>v ${esc(g.opp)}${one ? "" : `, ${esc(g.ground)}`}</small></div></div>`).join("")}</div></div>`; }).join("")}</div>
     </div></section>
 
-    <section class="sec dark"><div class="lines"></div><div class="wrap">
-      <div class="head"><h2 class="din">The ladder</h2><a class="more" href="#ladder">Full ladders</a></div>
-      <div class="grid g3">
-        ${["women", "men"].map(k => { const L = ladder(k), us = L.find(t => t.team === "Singleton"), pos = usPos(k);
-          return `<div class="card ladder-mini"><span class="caps" style="color:var(--red-on-dark)">${S.comp[k]}</span>
-            <div class="pos"><span class="din">${ord(pos)}</span><span>${us.pts} points<br>${us.pct.toFixed(1)}%</span></div>${miniLadder(k)}</div>`; }).join("")}
-        <div class="card ladder-mini"><span class="caps" style="color:var(--red-on-dark)">Leading goal kickers</span>
-          ${["women", "men"].map(k => `<div style="margin-top:18px"><div class="caps" style="font-size:11px;color:#aaa">${G[k].label}</div>
-            <div class="pos" style="margin:0"><span class="din" style="font-size:72px">${kick[k][1]}</span><span><b>${esc(kick[k][0])}</b><br>goals this year</span></div></div>`).join("")}
-        </div>
-      </div>
+    <section class="h-sec"><div class="wrap h-two">
+      ${lr ? `<div>${homeHead(`Round ${lr.round} results`, "#fixtures", "All results")}
+        <div class="h-scores">${grades.filter(k => lr[k]).map(k => { const ut = total(lr[k].us), tt = total(lr[k].them);
+          return `<div class="row"><div><b>${G[k].label}</b><small>Roosters ${lr[k].us}, ${esc(fxFor(lr, k).opp)} ${lr[k].them}</small></div><div><b class="sc">${ut} to ${tt}</b><small>${result({ ut, tt }).text}</small></div></div>`; }).join("")}</div></div>` : ""}
+      <div>${homeHead("Ladder", "#ladder", "Full ladders")}
+        <div class="h-scores">${grades.filter(k => usPos(k)).map(k => { const us = ladder(k)[usPos(k) - 1];
+          return `<div class="row"><div><b>${G[k].label}</b><small>${S.comp[k]}</small></div><div><b class="sc">${ord(usPos(k))}</b><small>${us.pts} points</small></div></div>`; }).join("")}</div></div>
     </div></section>
 
-    <section class="sec red"><div class="lines"></div><div class="wrap ms-grid">
-      <div class="roundel" style="width:250px;height:250px;transform:rotate(-8deg)"><div class="din" style="font-size:120px;line-height:.9">${bens.milestone}</div><div class="caps" style="color:var(--red)">Games</div></div>
-      <div><h2 class="din" style="font-size:clamp(48px,7vw,96px)">${esc(bens.name)}</h2>
-        <p style="font-size:18px;max-width:560px;margin:12px 0 22px">${esc(bens.name.split(" ")[0])} plays his ${bens.milestone}th game for the club against ${esc(nr.opp)} on Saturday. Come down early and help form the guard of honour.</p>
-        <div class="btns"><a class="btn" href="#player-${slug(bens.name)}">${esc(bens.name.split(" ")[0])}'s profile</a></div></div>
+    <section class="h-sec h-white"><div class="wrap">
+      ${homeHead("News", "#news", "All news")}
+      ${homeNews(news)}
     </div></section>
-
-    <section class="sec"><div class="wrap">
-      <div class="head"><h2 class="din">Match reports and news</h2><a class="more" href="#news">All news</a></div>
-      <div class="grid g3">${allNews().slice(0, 3).map(n => newsCard(n, true)).join("")}</div>
-    </div></section>
-    ${merchHome()}
-    ${gallery()}
-    ${insta()}`;
+    ${homePhotos()}</div>`;
   }
 
   let fxGrade = "all";
@@ -697,13 +638,6 @@
         <div class="shop-pic ${it.colour}"><span class="crest"><img src="img/brand/Roosters-crest-transparent.png" alt=""></span><span class="din">${esc(it.name)}</span></div>
         <div class="shop-body"><div><b>${esc(it.name)}</b><span>${esc(it.sizes)}</span></div><div class="shop-price din">${esc(it.price)}</div></div>
         <div class="shop-buy">${buy}</div></div>`;
-  }
-  function merchHome() {
-    return `<section class="sec red"><div class="lines"></div><div class="wrap">
-      <div class="head"><h2 class="din">Club merch</h2><a class="more" href="#shop">See it all</a></div>
-      <div class="grid g4 shop">${C.shop.items.slice(0, 4).map(shopCard).join("")}</div>
-      <div class="btns" style="margin-top:26px"><a class="btn paper" href="#shop">Visit the shop</a></div>
-    </div></section>`;
   }
   function shop() {
     const SH = C.shop;
