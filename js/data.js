@@ -213,22 +213,22 @@ window.CLUB = {
       text: "Rego is open on PlayHQ. It's $100 for 15 sessions.", link: "#juniors", label: "Register" }
   ],
 
-  /* Real posts from December 2026, newest first. img is the Instagram graphic, photo is the small picture on the home page. */
+  /* Real posts from December 2026, newest first. photo is the picture, and alt says what's in it for people who can't see it. Leave both out and the crest shows instead. */
   news: [
-    { slug: "community-training", date: "2026-12-07", tag: "Community", img: "img/news/community-training.jpg", photo: "img/photos/training-kick.jpg",
+    { slug: "community-training", date: "2026-12-07", tag: "Community", photo: "img/photos/training-kick.jpg", alt: "A player handling the ball at training",
       title: "Kids, come and train with the Roosters",
       body: [
         "Thursday 17 December at Rose Point Oval, we're running fun games and drills with our men's and women's teams, followed by a free sausage sizzle and a soft drink.",
         "6 to 6:45pm, then the BBQ fires up.",
         "It's open to everyone. Auskick and Superkick kids, junior players, mums, dads and anyone in Singleton who wants a kick. No experience needed."
       ] },
-    { slug: "womens-preseason", date: "2026-12-08", tag: "Roosterettes", img: "img/news/womens-preseason.jpg", photo: "img/photos/women-ruck.jpg",
+    { slug: "womens-preseason", date: "2026-12-08", tag: "Roosterettes", photo: "img/photos/women-ruck.jpg", alt: "Two players contesting a ruck tap",
       title: "First preseason session for the women",
       body: [
         "First preseason session for the women tonight. We caught them before and after.",
         "Preseason is Tuesdays and Thursdays at Rose Point Oval, 5:45 for 6pm. New players are welcome, just come down."
       ] },
-    { slug: "which-program", date: "2026-12-07", tag: "Juniors", img: "img/news/which-program.jpg", photo: "img/photos/junior-girls.jpg",
+    { slug: "which-program", date: "2026-12-07", tag: "Juniors", photo: "img/photos/junior-girls.jpg", alt: "A coach talking to a junior girls team",
       title: "Footy for every kid in 2027",
       body: [
         "Auskick is for 5 and 6 year olds who are new to footy. They learn to kick and handball through games, and there's no tackling.",
@@ -236,20 +236,20 @@ window.CLUB = {
         "Both run Thursdays 5 to 6pm at Rose Point Oval, 29 April to 19 August. It's $100 for 15 sessions, and you can use an Active and Creative Kids voucher.",
         "Our junior teams play on Sundays against other clubs, and we're hoping to have an Under 13s girls team this year too. Rego for those opens soon and we'll post it here."
       ] },
-    { slug: "coach-sam", date: "2026-12-05", tag: "Senior Men", img: "img/news/coach-sam.jpg", photo: "img/photos/men-ruck.jpg",
+    { slug: "coach-sam", date: "2026-12-05", tag: "Senior Men", photo: "img/photos/men-ruck.jpg", alt: "A ruck contest in a senior men's game",
       title: "Sam Howard to coach the senior men",
       body: [
         "Congratulations Sam!",
         "Sam was the 2026 Singleton Roosters Finals Player and made the HCCAFL Men's Plate Team of the Year. Now he's after players and volunteers for 2027, whether you've been at the club for years or you're new to town. We'll post training dates for the new year soon.",
         "Keen to play or help out? Send us a message or email the club."
       ] },
-    { slug: "coach-mal", date: "2026-12-05", tag: "Roosterettes", img: "img/news/coach-mal.jpg", photo: "img/photos/team-women.jpg",
+    { slug: "coach-mal", date: "2026-12-05", tag: "Roosterettes", photo: "img/photos/team-women.jpg", alt: "The Roosterettes team",
       title: "Mal Draper back to coach the Roosterettes",
       body: [
         "Congratulations Mal, and welcome to Andy and Cat, who'll be helping him coach the Roosterettes in 2027.",
         "If you've ever thought about giving footy a go, send us a message. No experience needed, and we'll post training dates for the new year soon."
       ] },
-    { slug: "auskick-rego", date: "2026-12-04", tag: "Juniors", img: "img/news/auskick-rego.jpg", photo: "img/photos/juniors-medals.jpg",
+    { slug: "auskick-rego", date: "2026-12-04", tag: "Juniors", photo: "img/photos/juniors-medals.jpg", alt: "A junior team wearing medals, with the rooster mascot",
       title: "Auskick and Superkick rego is open",
       body: [
         "Auskick and Superkick registrations for 2027 are open.",
@@ -257,7 +257,7 @@ window.CLUB = {
         "Both run Thursdays 5 to 6pm at Rose Point Oval, from 29 April to 19 August. It's $100 for 15 sessions, and you can use an Active and Creative Kids voucher. Ages are as at 31 December 2027.",
         "No boots needed. Just bring a hat and a water bottle. There'll be an all-girls group if we get the numbers."
       ] },
-    { slug: "committee", date: "2026-12-03", tag: "Club", img: "img/news/committee.jpg", photo: "img/photos/team-men.jpg",
+    { slug: "committee", date: "2026-12-03", tag: "Club",
       title: "Welcome to the 2027 committee",
       body: [
         "Welcome to the 2027 Singleton Roosters committee.",

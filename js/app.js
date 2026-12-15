@@ -136,7 +136,7 @@
     const n = S.rounds.find(x => x.round === r.round + 1);
     if (n) body.push(`Next up is ${n.opp} ${n.home ? "at home" : "away at " + n.ground} on ${fmt(n.date, true)}.`);
     return { slug: `r${r.round}-${k}`, date: r.date, tag: `Round ${r.round}`, title, body, auto: true,
-             img: `img/photos/${(k === "women" ? ["women-rain-kick", "women-ruck", "women-tackle", "women-kick-close", "women-contest"] : ["men-kick-close", "pack-mark", "men-kick-3", "men-kick-2", "men-mark"])[(r.round - 1) % 5]}.jpg`, wide: true };
+             photo: `img/photos/${(k === "women" ? ["women-rain-kick", "women-ruck", "women-tackle", "women-kick-close", "women-contest"] : ["men-kick-close", "pack-mark", "men-kick-3", "men-kick-2", "men-mark"])[(r.round - 1) % 5]}.jpg` };
   }
   const reports = () => S.rounds.filter(played).flatMap(r => ["men", "women"].filter(k => r[k]).map(k => report(r, k))).reverse();
   const allNews = () => view === "game" ? [...reports(), ...C.news] : C.news;
@@ -163,12 +163,14 @@
   const pageHead = (title, text, cls = "", extra = "") =>
     `<section class="ph ${cls}"><div class="lines"></div><div class="wrap"><h1 class="din">${title}</h1>${text ? `<p>${text}</p>` : ""}${extra}</div></section>`;
 
-  function newsCard(n, wide) {
-    return `<a class="card news-card" href="#news-${n.slug}">
-      <div class="img ${wide || n.wide ? "wide" : ""}" style="background-image:url('${n.img}')"></div>
-      <div class="body"><div class="row"><span class="tag ${n.auto ? "" : "red"}">${esc(n.tag)}</span><span class="date">${fmtYear(n.date)}</span></div>
-      <h3>${esc(n.title)}</h3></div></a>`;
-  }
+  /* The calm style: these go inside <div class="h-page">. The home page came first, the other pages are moving over one at a time. */
+  const pageTop = (title, text) => `<section class="h-top"><div class="wrap"><h1 class="din">${title}</h1>${text ? `<p>${text}</p>` : ""}</div></section>`;
+  const secHead = (title, link, label) =>
+    `<div class="h-head"><h2 class="din">${title}</h2>${link ? `<a class="h-more" href="${link}">${label}</a>` : ""}</div>`;
+  const newsList = items => `<div class="h-news">${items.map(n => `<a href="${n.link || "#news-" + n.slug}">
+      ${n.number ? `<span class="pic num">${n.number}</span>` : n.photo ? `<span class="pic" style="background-image:url('${n.photo}')"></span>`
+        : `<span class="pic crest"><img src="img/brand/Roosters-crest-transparent.png" alt=""></span>`}
+      <span><b>${esc(n.title)}</b><small>${n.note || fmtYear(n.date)}</small></span></a>`).join("")}</div>`;
   function ladderTable(k, rows = null) {
     const L = ladder(k), show = rows ? L.slice(0, rows) : L;
     return `<table class="ladder"><thead><tr><th>#</th><th>Team</th><th>P</th><th class="hide-s">W</th><th class="hide-s">L</th><th class="hide-s">D</th>
@@ -192,17 +194,12 @@
       <div class="h-photo" style="background-image:url('${h.photo}')"></div>
       <div class="wrap"><div class="h-words"><h1 class="din">${h.title}</h1><p>${h.text}</p><a class="btn paper" href="${h.link}">${h.label}</a></div></div>
       ${h.stamp || ""}</section>`;
-  const homeHead = (title, link, label) =>
-    `<div class="h-head"><h2 class="din">${title}</h2>${link ? `<a class="h-more" href="${link}">${label}</a>` : ""}</div>`;
-  const homeNews = items => `<div class="h-news">${items.map(n => `<a href="${n.link || "#news-" + n.slug}">
-      ${n.number ? `<span class="pic num">${n.number}</span>` : `<span class="pic" style="background-image:url('${n.photo || n.img}')"></span>`}
-      <span><b>${esc(n.title)}</b><small>${n.note || fmtYear(n.date)}</small></span></a>`).join("")}</div>`;
   function homePhotos() {
     const ph = [["women-rain-kick", "A Roosterettes player kicking in the rain"], ["pack-mark", "Players going up for a mark in front of goal"],
       ["women-ruck", "Two players contesting a ruck tap"], ["men-kick-2", "A senior men's player kicking"],
       ["women-chaired", "The Roosterettes carrying a teammate off the ground"], ["men-mark", "A senior men's player reaching for a mark"]];
     return `<section class="h-sec"><div class="wrap">
-      ${homeHead("Photos")}
+      ${secHead("Photos")}
       <div class="h-photos" tabindex="0" role="group" aria-label="Photos, swipe sideways for more">${ph.map(([f, alt]) => `<img src="img/photos/${f}.jpg" alt="${alt}" loading="lazy">`).join("")}</div>
       <p class="h-social">More on <a href="${C.facebook}" target="_blank" rel="noopener">Facebook</a> and <a href="${C.instagram}" target="_blank" rel="noopener">Instagram</a></p>
     </div></section>`;
@@ -220,23 +217,23 @@
     const training = row("Tue, Thu", "Preseason training", "5:45 for 6pm, Rose Point Oval", "Men and women train at the same time.", "#join", "How to join");
     /* anything in the next fortnight goes above training */
     const list = [...events.filter(e => e.n <= 14).map(e => e.html), training, ...events.filter(e => e.n > 14).map(e => e.html)];
-    return `<div class="h-home">
+    return `<div class="h-page">
     ${homeHero({ photo: "img/photos/women-kick-close.jpg", title: "The good old<br>Red and Whites", text: "Preseason is on now, Tuesdays and Thursdays at Rose Point Oval.",
       link: "#join", label: "Come to training", stamp: `<div class="roundel h-stamp">New<br>players<br>welcome</div>` })}
 
     <section class="h-sec h-white"><div class="wrap">
-      ${homeHead("What's on")}
+      ${secHead("What's on")}
       <div class="h-list">${list.join("")}</div>
     </div></section>
 
     <section class="h-sec"><div class="wrap">
-      ${homeHead("News", "#news", "All news")}
-      ${homeNews(C.news.slice(0, 3))}
+      ${secHead("News", "#news", "All news")}
+      ${newsList(C.news.slice(0, 3))}
     </div></section>
 
     <section class="h-sec h-white"><div class="wrap h-play">
       <img src="img/photos/men-chaired.jpg" alt="A senior men's player carried off by two teammates" loading="lazy">
-      <div>${homeHead("Play with us")}
+      <div>${secHead("Play with us")}
       <div class="h-teams">${C.programs.map(p => `<a href="${p.link.replace("#/", "#")}"><b>${p.title}</b><small>${p.sub}</small></a>`).join("")}</div></div>
     </div></section>
     ${homePhotos()}</div>`;
@@ -248,15 +245,15 @@
     const start = g => { const m = (g.time || "").match(/(\d+):(\d+)(am|pm)/); return m ? (+m[1] % 12 + (m[3] === "pm" ? 12 : 0)) * 60 + +m[2] : 1440; };
     GAMES.filter(x => x.round === nr.round).sort((a, b) => a.date.localeCompare(b.date) || start(a) - start(b)).forEach(g => (days[g.date] = days[g.date] || []).push(g));
     const ms = S.players.find(p => p.milestone);
-    const news = reports().slice(0, 2).map(r => ({ ...r, photo: r.img }));
+    const news = reports().slice(0, 2);
     if (ms && !LIVE) news.unshift({ title: `${ms.name} plays game ${ms.milestone} on Saturday`, note: "Get there early for the guard of honour", number: ms.milestone, link: `#player-${slug(ms.name)}` });
     const grades = ["women", "men"];
-    return `<div class="h-home">
+    return `<div class="h-page">
     ${homeHero({ cls: "game", photo: "img/photos/men-ruck.jpg", title: "Game day", text: `Round ${nr.round} v ${esc(nr.opp)}, ${fmt(nr.date, true)} at ${esc(nr.home ? C.ground : nr.ground)}. Canteen and bar open from 11am.`,
       link: "#fixtures", label: "Full fixture" })}
 
     <section class="h-sec h-white"><div class="wrap">
-      ${homeHead("This weekend")}
+      ${secHead("This weekend")}
       ${sourceNote()}
       <div class="h-days">${Object.entries(days).map(([d, gs]) => {
         const one = gs.every(g => g.ground === gs[0].ground);   /* name the ground once if they're all at the same one */
@@ -265,17 +262,17 @@
     </div></section>
 
     <section class="h-sec"><div class="wrap h-two">
-      ${lr ? `<div>${homeHead(`Round ${lr.round} results`, "#fixtures", "All results")}
+      ${lr ? `<div>${secHead(`Round ${lr.round} results`, "#fixtures", "All results")}
         <div class="h-scores">${grades.filter(k => lr[k]).map(k => { const ut = total(lr[k].us), tt = total(lr[k].them);
           return `<div class="row"><div><b>${G[k].label}</b><small>Roosters ${lr[k].us}, ${esc(fxFor(lr, k).opp)} ${lr[k].them}</small></div><div><b class="sc">${ut} to ${tt}</b><small>${result({ ut, tt }).text}</small></div></div>`; }).join("")}</div></div>` : ""}
-      <div>${homeHead("Ladder", "#ladder", "Full ladders")}
+      <div>${secHead("Ladder", "#ladder", "Full ladders")}
         <div class="h-scores">${grades.filter(k => usPos(k)).map(k => { const us = ladder(k)[usPos(k) - 1];
           return `<div class="row"><div><b>${G[k].label}</b><small>${S.comp[k]}</small></div><div><b class="sc">${ord(usPos(k))}</b><small>${us.pts} points</small></div></div>`; }).join("")}</div></div>
     </div></section>
 
     <section class="h-sec h-white"><div class="wrap">
-      ${homeHead("News", "#news", "All news")}
-      ${homeNews(news)}
+      ${secHead("News", "#news", "All news")}
+      ${newsList(news)}
     </div></section>
     ${homePhotos()}</div>`;
   }
@@ -370,26 +367,31 @@
     </div></section>`;
   }
 
+  const newsItems = items => newsList(items.map(n => ({ ...n, note: `${esc(n.tag)}, ${fmtYear(n.date)}` })));
+  const newestFirst = () => [...allNews()].sort((a, b) => b.date.localeCompare(a.date));
   function newsPage() {
-    const n = allNews();
-    return pageHead("News", "") + `
-    <section class="sec"><div class="wrap"><div class="grid g3">${n.map(x => newsCard(x)).join("")}</div></div></section>`;
+    return `<div class="h-page">${pageTop("News")}
+    <section class="h-sec h-white"><div class="wrap">${newsItems(newestFirst())}</div></section></div>`;
   }
   function article(id) {
     const n = [...reports(), ...C.news].find(x => x.slug === id);
     if (!n) return notFound();
-    const more = allNews().filter(x => x.slug !== id).slice(0, 3);
-    return `<section class="sec"><div class="wrap"><div class="article">
-      <p><a href="#news" class="caps" style="font-size:12px;text-decoration:none">&larr; All news</a></p>
-      <div style="margin-top:22px"><span class="tag ${n.auto ? "" : "red"}">${esc(n.tag)}</span> <span style="font-size:13px;color:var(--muted);font-weight:600;margin-left:8px">${fmtYear(n.date)}</span></div>
+    const more = newestFirst().filter(x => x.slug !== id).slice(0, 3);
+    /* Match reports get no photo here. They name players, and the photo may be of someone else. */
+    return `<div class="h-page">
+    <section class="h-sec h-white"><div class="wrap"><article class="h-article">
+      <a class="h-more" href="#news">All news</a>
       <h1 class="din">${esc(n.title)}</h1>
-      ${n.auto ? `<div class="auto">${LIVE ? "The website wrote this report from the PlayHQ score." : `<span class="sample">Sample</span> This report was written by the website from the scores, goal kickers and player of the match. On the real site the score comes from PlayHQ, and goal kickers and best players can be added after the game.`}</div>` : ""}
+      <small>${esc(n.tag)}, ${fmtYear(n.date)}</small>
+      ${n.photo && !n.auto ? `<img src="${n.photo}" alt="${esc(n.alt)}">` : ""}
       ${n.body.map(p => `<p>${esc(p)}</p>`).join("")}
-      <div class="img"><img src="${n.img}" alt=""></div>
-      <p style="font-size:15px">Got a question? <a href="#contact">Send us a message</a>.</p>
-    </div>
-    <h2 class="din" style="font-size:44px;margin:60px 0 18px">More news</h2>
-    <div class="grid g3">${more.map(x => newsCard(x)).join("")}</div></div></section>`;
+      ${n.auto ? `<p class="h-note">${LIVE ? "The website wrote this report from the PlayHQ score." : `<span class="sample">Sample</span> The website writes these from the score, goal kickers and player of the match.`}</p>` : ""}
+      <p><a href="#contact">Contact the club</a></p>
+    </article></div></section>
+    <section class="h-sec"><div class="wrap">
+      ${secHead("More news")}
+      ${newsItems(more)}
+    </div></section></div>`;
   }
 
   function juniors() {
