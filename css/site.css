@@ -276,13 +276,13 @@ footer .song-line { font-family: "Anton", sans-serif; text-transform: uppercase;
 .contact-rows .v a { overflow-wrap: anywhere; }
 
 /* parents FAQ */
-.faq { display: grid; gap: 12px; max-width: 860px; }
-.faq details { background: #fff; border-radius: 14px; box-shadow: var(--drop); }
-.faq summary { cursor: pointer; list-style: none; padding: 18px 52px 18px 20px; font-weight: 800; font-size: 17px; position: relative; }
+.faq { max-width: 760px; }
+.faq details { border-top: 1px solid var(--line); }
+.faq summary { cursor: pointer; list-style: none; padding: 16px 40px 16px 0; font-weight: 700; font-size: 17px; position: relative; }
 .faq summary::-webkit-details-marker { display: none; }
-.faq summary::after { content: "+"; position: absolute; right: 18px; top: 50%; transform: translateY(-50%); font-family: "Anton", sans-serif; font-size: 30px; color: var(--red); line-height: 1; }
-.faq details[open] summary::after { content: "\2212"; }
-.faq details p { padding: 0 20px 20px; }
+.faq summary::after { content: ""; position: absolute; right: 6px; top: 50%; width: 9px; height: 9px; margin-top: -8px; border: solid var(--red); border-width: 0 3px 3px 0; transform: rotate(45deg); }
+.faq details[open] summary::after { margin-top: -3px; transform: rotate(225deg); }
+.faq details p { padding: 0 40px 20px 0; color: #444; }
 .faq a, .conduct a { font-weight: 700; }
 
 /* club values */
@@ -389,7 +389,7 @@ footer .song-line { font-family: "Anton", sans-serif; text-transform: uppercase;
 .h-news .crest img { height: 76%; width: auto; }
 
 .h-top { background: var(--red); color: #fff; padding: clamp(26px, 4vw, 48px) 0; }
-.h-top h1 { font-size: clamp(46px, 6.4vw, 92px); line-height: 0.95; }
+.h-top h1 { font-size: clamp(46px, 6.4vw, 92px); line-height: 0.95; text-wrap: balance; }
 .h-top p { font-size: 18px; font-weight: 500; max-width: 560px; margin-top: 12px; }
 
 .h-article { max-width: 680px; margin: 0 auto; }
@@ -407,6 +407,18 @@ footer .song-line { font-family: "Anton", sans-serif; text-transform: uppercase;
   .h-play { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
   .h-play > img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: center 20%; border-radius: 8px; }
 }
+
+.h-play.with-photo > img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 8px; margin-bottom: 28px; }
+@media (min-width: 800px) { .h-play.with-photo > img { margin-bottom: 0; } }
+
+.h-page .btn.red { padding: 12px 20px; }
+.h-page .h-info { margin-top: 30px; }
+.h-page .h-info .row { grid-template-columns: 90px 1fr; align-items: baseline; padding: 11px 0; }
+.h-info a, .h-after a { font-weight: 700; }
+.h-page .h-teamlist .row { gap: 0; padding: 14px 0; }
+.h-teamlist b { font-size: 18px; }
+.h-after { margin-top: 18px; }
+@media (min-width: 800px) { .h-page .h-info .row { grid-template-columns: 150px 1fr; } }
 
 .h-photos { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 calc(-1 * var(--gut)); padding: 0 var(--gut) 8px; scroll-padding-left: var(--gut); }
 .h-photos img { flex: 0 0 62%; max-width: 270px; min-width: 0; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 8px; scroll-snap-align: start; }

@@ -165,8 +165,8 @@
 
   /* The calm style: these go inside <div class="h-page">. The home page came first, the other pages are moving over one at a time. */
   const pageTop = (title, text) => `<section class="h-top"><div class="wrap"><h1 class="din">${title}</h1>${text ? `<p>${text}</p>` : ""}</div></section>`;
-  const secHead = (title, link, label) =>
-    `<div class="h-head"><h2 class="din">${title}</h2>${link ? `<a class="h-more" href="${link}">${label}</a>` : ""}</div>`;
+  const secHead = (title, link, label, attrs = "") =>
+    `<div class="h-head"><h2 class="din">${title}</h2>${link ? `<a class="h-more" href="${link}" ${attrs}>${label}</a>` : ""}</div>`;
   const newsList = items => `<div class="h-news">${items.map(n => `<a href="${n.link || "#news-" + n.slug}">
       ${n.number ? `<span class="pic num">${n.number}</span>` : n.photo ? `<span class="pic" style="background-image:url('${n.photo}')"></span>`
         : `<span class="pic crest"><img src="img/brand/Roosters-crest-transparent.png" alt=""></span>`}
@@ -395,52 +395,47 @@
   }
 
   function juniors() {
-    return pageHead("Footy for<br>every kid", "Auskick and Superkick on Thursday afternoons, and junior teams on Sundays.") + `
-    <section class="sec"><div class="wrap">
-      <div class="grid g2">
-        <div class="card reg"><span class="caps red-text">Ages 5 to 6</span><h3 class="din">Auskick</h3>
-          <div class="price">$100 <small>for 15 sessions</small></div>
-          <p>For kids who are new to footy. They learn to kick and handball through games, and there's no tackling.</p>
-          <div class="btns"><a class="btn red" href="${C.playhq.auskick}" target="_blank" rel="noopener">Register on PlayHQ</a></div></div>
-        <div class="card reg"><span class="caps red-text">Ages 7 to 12 <span class="tag" style="margin-left:6px">New</span></span><h3 class="din">Superkick</h3>
-          <div class="price">$100 <small>for 15 sessions</small></div>
-          <p>Tackle-free with small teams, so every kid gets plenty of the ball. Good for kids who want to play but aren't ready for tackling yet.</p>
-          <div class="btns"><a class="btn red" href="${C.playhq.superkick}" target="_blank" rel="noopener">Register on PlayHQ</a></div></div>
-      </div>
-      <p style="margin-top:16px;font-size:14px;color:#555">Ages are as at 31 December 2027.</p>
-    </div></section>
+    const program = (ages, name, text, link) => `<div class="row"><span class="day">${ages}</span>
+      <div><h3>${name}</h3><p>${text}</p></div><a class="btn red" href="${link}" target="_blank" rel="noopener" aria-label="Register for ${name} on PlayHQ">Register</a></div>`;
+    const info = (k, v) => `<div class="row"><b>${k}</b><span>${v}</span></div>`;
+    const team = (name, text) => `<div class="row"><b>${name}</b><small>${text}</small></div>`;
+    return `<div class="h-page">
+    ${pageTop("Footy for every kid", "Auskick and Superkick on Thursday afternoons, and junior teams on Sundays.")}
 
-    <section class="sec dark"><div class="lines"></div><div class="wrap">
-      <div class="head"><h2 class="din">Thursdays at Rose Point</h2></div>
-      <div class="rows">
-        <div class="row"><span class="k">When</span><span class="v">Thursdays, 29 April to 19 August</span><span class="t">5 to 6pm</span></div>
-        <div class="row"><span class="k">Where</span><span class="v">Rose Point Oval<small>Rose Point Park, Ryan Avenue</small></span><a class="btn paper" href="${C.maps}" target="_blank" rel="noopener">Map</a></div>
-        <div class="row"><span class="k">Bring</span><span class="v">A hat and a water bottle. No boots needed.</span><span></span></div>
-        <div class="row"><span class="k">Vouchers</span><span class="v">You can use an Active and Creative Kids voucher.</span><span></span></div>
-        <div class="row"><span class="k">Parents</span><span class="v">Please stay for the session, and join in if you can.</span><span></span></div>
-        <div class="row"><span class="k">Girls</span><span class="v">There'll be an all-girls group if we get the numbers.</span><span></span></div>
+    <section class="h-sec h-white"><div class="wrap">
+      ${secHead("Auskick and Superkick")}
+      <div class="h-list">
+        ${program("Ages 5 to 6", "Auskick", "For kids who are new to footy. They learn to kick and handball through games, and there's no tackling.", C.playhq.auskick)}
+        ${program("Ages 7 to 12", "Superkick", "New this year. It's tackle-free with small teams, so every kid gets plenty of the ball.", C.playhq.superkick)}
+      </div>
+      <div class="h-info">
+        ${info("When", "Thursdays 5 to 6pm, 29 April to 19 August")}
+        ${info("Where", `Rose Point Oval, Ryan Avenue. <a href="${C.maps}" target="_blank" rel="noopener">Map</a>`)}
+        ${info("Cost", "$100 for 15 sessions. You can use an Active and Creative Kids voucher.")}
+        ${info("Ages", "As at 31 December 2027")}
+        ${info("Bring", "A hat and a water bottle. No boots needed.")}
+        ${info("Parents", "Please stay for the session, and join in if you can.")}
+        ${info("Girls", "There'll be an all-girls group if we get the numbers.")}
       </div>
     </div></section>
 
-    <section class="sec"><div class="wrap">
-      <div class="head"><h2 class="din">Junior teams</h2><a class="more" href="#fixtures" data-fxset="u12">Junior fixtures</a></div>
-      <div class="grid g2" style="align-items:center">
-        <div class="card photo" style="aspect-ratio:3/2;background-image:url('img/photos/junior-girls.jpg')"></div>
-        <div class="people" style="grid-template-columns:1fr">
-          <div class="card"><div class="role">Sundays</div><div class="who">Under 10s</div><div class="note">Training Tuesdays and Thursdays at 5pm.</div></div>
-          <div class="card"><div class="role">Sundays</div><div class="who">Under 12s</div><div class="note">Training Tuesdays and Thursdays at 5pm.</div></div>
-          <div class="card"><div class="role">New in 2027</div><div class="who">Under 13 Girls</div><div class="note">Our first junior girls team in a few years. Rego opens soon.</div></div>
+    <section class="h-sec"><div class="wrap h-play with-photo">
+      <img src="img/photos/junior-girls.jpg" alt="A coach talking to a junior girls team" loading="lazy">
+      <div>${secHead("Junior teams", "#fixtures", "Fixtures", 'data-fxset="u12"')}
+        <div class="h-teamlist">
+          ${team("Under 10s and Under 12s", "Training Tuesdays and Thursdays at 5pm, games on Sundays")}
+          ${team("Under 13 Girls", "New in 2027, games on Sundays")}
         </div>
+        <p class="h-after">Rego opens soon. <a href="#contact-juniors">Send us a message</a> to get on the list.</p>
       </div>
-      <p style="margin-top:22px">Junior team rego for 2027 opens soon. <a href="#contact-juniors">Send us a message</a> to get on the list.</p>
     </div></section>
 
-    <section class="sec paper2" id="faq"><div class="wrap">
-      <div class="head"><h2 class="din">Questions parents ask</h2><a class="more" href="#conduct">Code of conduct</a></div>
-      ${draftNote("Answers for the junior committee to check before this goes live.")}
-      <div class="faq">${C.faq.map(([q, a], i) => `<details${i === 0 ? " open" : ""}><summary>${esc(q)}</summary><p>${a}</p></details>`).join("")}</div>
-      <p style="margin-top:26px">Got a question that isn't here? <a href="#contact-juniors">Send us a message</a>.</p>
-    </div></section>`;
+    <section class="h-sec h-white"><div class="wrap">
+      ${secHead("Questions parents ask")}
+      ${draftNote("For the junior committee to check.")}
+      <div class="faq">${C.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${a}</p></details>`).join("")}</div>
+      <p class="h-after">Something else? <a href="#contact-juniors">Send us a message</a>.</p>
+    </div></section></div>`;
   }
 
   function club() {

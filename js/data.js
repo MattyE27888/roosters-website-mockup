@@ -63,24 +63,16 @@ window.CLUB = {
   ],
 
   /* Parents' questions on the Juniors page. DRAFT for the Junior VP to check.
-     Answers can include links (#conduct, #contact-juniors). */
+     Only things the page doesn't already say above them. Answers can include links (#conduct, #contact-juniors). */
   faq: [
-    ["Which program is right for my child?",
-     "Auskick is for 5 and 6 year olds who are new to footy. Superkick is for 7 to 12 year olds who want to play games but aren't ready for tackling. Junior teams (Under 10s, Under 12s and Under 13 Girls) play tackle footy on Sundays against other clubs. Ages are as at 31 December 2027."],
-    ["How much does it cost?",
-     "Auskick and Superkick are $100 for 15 sessions. Junior team fees for 2027 will go up when rego opens. In 2026 they were $120. You can use an Active and Creative Kids voucher."],
-    ["How do I register?",
-     "On PlayHQ, using the buttons at the top of this page. If something goes wrong, <a href=\"#contact-juniors\">send us a message</a>. If your child is moving from another club, ring the club on 0466 244 757."],
-    ["When and where is it?",
-     "Auskick and Superkick are on Thursdays from 5 to 6pm at Rose Point Oval, from 29 April to 19 August. Junior teams train on Tuesdays and Thursdays at 5pm and play on Sundays. Game times change each week, so check the fixture."],
-    ["What do they need?",
-     "For Auskick and Superkick, a hat and a water bottle. No boots needed. Junior team players need footy boots and a mouthguard."],
-    ["Do I have to stay?",
-     "Yes. At Auskick and Superkick parents stay for the whole session, and we'd love you to join in."],
+    ["What if I have trouble registering?",
+     "<a href=\"#contact-juniors\">Send us a message</a>. If your child is moving from another club, ring us on 0466 244 757."],
+    ["How much are the junior teams?",
+     "We'll post the 2027 fees when rego opens. In 2026 they were $120. You can use an Active and Creative Kids voucher."],
+    ["What do junior team players need?",
+     "Footy boots and a mouthguard."],
     ["How will I hear what's on?",
      "Auskick and Superkick families get emails from the club. Otherwise follow us on Facebook and Instagram. That's where we post if training's off."],
-    ["Is there anything just for girls?",
-     "The Under 13 Girls team is new in 2027. Auskick and Superkick will have an all-girls group if we get the numbers."],
     ["Can I help out?",
      "Please do. We need parents to help with coaching, the canteen, goal umpiring and timekeeping. Anyone coaching kids needs a Working With Children Check. <a href=\"#contact-volunteering\">Put your hand up</a>."],
     ["What's expected of parents on game day?",
