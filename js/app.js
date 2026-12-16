@@ -171,6 +171,9 @@
       ${n.number ? `<span class="pic num">${n.number}</span>` : n.photo ? `<span class="pic" style="background-image:url('${n.photo}')"></span>`
         : `<span class="pic crest"><img src="img/brand/Roosters-crest-transparent.png" alt=""></span>`}
       <span><b>${esc(n.title)}</b><small>${n.note || fmtYear(n.date)}</small></span></a>`).join("")}</div>`;
+  const info = (k, v) => `<div class="row"><b>${k}</b><span>${v}</span></div>`;              /* goes in .h-info */
+  const team = (name, text) => `<div class="row"><b>${name}</b><small>${text}</small></div>`;   /* goes in .h-teamlist */
+  const mapLink = () => `<a href="${C.maps}" target="_blank" rel="noopener">Map</a>`;
   function ladderTable(k, rows = null) {
     const L = ladder(k), show = rows ? L.slice(0, rows) : L;
     return `<table class="ladder"><thead><tr><th>#</th><th>Team</th><th>P</th><th class="hide-s">W</th><th class="hide-s">L</th><th class="hide-s">D</th>
@@ -397,8 +400,6 @@
   function juniors() {
     const program = (ages, name, text, link) => `<div class="row"><span class="day">${ages}</span>
       <div><h3>${name}</h3><p>${text}</p></div><a class="btn red" href="${link}" target="_blank" rel="noopener" aria-label="Register for ${name} on PlayHQ">Register</a></div>`;
-    const info = (k, v) => `<div class="row"><b>${k}</b><span>${v}</span></div>`;
-    const team = (name, text) => `<div class="row"><b>${name}</b><small>${text}</small></div>`;
     return `<div class="h-page">
     ${pageTop("Footy for every kid", "Auskick and Superkick on Thursday afternoons, and junior teams on Sundays.")}
 
@@ -410,7 +411,7 @@
       </div>
       <div class="h-info">
         ${info("When", "Thursdays 5 to 6pm, 29 April to 19 August")}
-        ${info("Where", `Rose Point Oval, Ryan Avenue. <a href="${C.maps}" target="_blank" rel="noopener">Map</a>`)}
+        ${info("Where", `Rose Point Oval, Ryan Avenue. ${mapLink()}`)}
         ${info("Cost", "$100 for 15 sessions. You can use an Active and Creative Kids voucher.")}
         ${info("Ages", "As at 31 December 2027")}
         ${info("Bring", "A hat and a water bottle. No boots needed.")}
@@ -488,48 +489,40 @@
   }
 
   function join() {
-    return pageHead("Come and play", "You don't need to have played before.", "dark") + `
-    <section class="sec"><div class="wrap">
-      <div class="grid g4">
-        <div class="card reg"><span class="caps red-text">Saturdays</span><h3 class="din">Senior Men</h3><p>Coached by Sam Howard. 2027 rego opens on PlayHQ soon. Come to preseason in the meantime.</p>
-          <div class="btns"><a class="btn red" href="#contact-playing">Get in touch</a></div></div>
-        <div class="card reg"><span class="caps red-text">Saturdays</span><h3 class="din">Roosterettes</h3><p>Coached by Mal Draper, with Andy and Cat. No experience needed.</p>
-          <div class="btns"><a class="btn red" href="#contact-playing">Get in touch</a></div></div>
-        <div class="card reg"><span class="caps red-text">Sundays</span><h3 class="din">Junior teams</h3><p>Under 10s, Under 12s and, new this year, Under 13 Girls. Rego opens soon.</p>
-          <div class="btns"><a class="btn" href="#juniors">Juniors</a></div></div>
-        <div class="card reg"><span class="caps red-text">Thursdays</span><h3 class="din">Auskick and Superkick</h3><p>Ages 5 to 12. $100 for 15 sessions. Rego is open now.</p>
-          <div class="btns"><a class="btn" href="#juniors">Register</a></div></div>
+    return `<div class="h-page">
+    ${pageTop("Come and play", "You don't need to have played before.")}
+
+    <section class="h-sec h-white"><div class="wrap">
+      ${secHead("Senior teams")}
+      <div class="h-teamlist">
+        ${team("Senior Men", "Coached by Sam Howard")}
+        ${team("Roosterettes", "Our women's team, coached by Mal Draper with Andy and Cat")}
+      </div>
+      <div class="h-info">
+        ${info("Training", `Tuesdays and Thursdays, 5:45 for 6pm. ${view === "game" ? "New players welcome, just come down." : "Preseason is on now, so just come down."}`)}
+        ${info("Where", `Rose Point Oval, Ryan Avenue. ${mapLink()}`)}
+        ${info("Games", "Saturdays. At home, the women start at 12pm and the men at 2pm.")}
+        ${info("Rego", "Opens on PlayHQ soon")}
+        ${info("Fees", "We'll post the 2027 fees when rego opens. In 2026 it was $250.")}
+      </div>
+      <p class="h-after"><a class="btn red" href="#contact-playing">Get in touch</a></p>
+    </div></section>
+
+    <section class="h-sec"><div class="wrap">
+      ${secHead("Kids")}
+      <div class="h-teams">
+        <a href="#juniors"><b>Auskick and Superkick</b><small>Thursdays, ages 5 to 12. Rego is open.</small></a>
+        <a href="#juniors"><b>Junior teams</b><small>Sundays, Under 10s, Under 12s and Under 13 Girls. Rego opens soon.</small></a>
       </div>
     </div></section>
 
-    <section class="sec paper2"><div class="wrap">
-      <div class="head"><h2 class="din">Training</h2></div>
-      <div class="rows">${C.training.map(([k, d, t, n]) => `<div class="row"><span class="k">${k}</span><span class="v">${d}<small>${n}</small></span><span class="t">${t}</span></div>`).join("")}</div>
-      <div class="head" style="margin-top:50px"><h2 class="din">Game day</h2></div>
-      <div class="rows">
-        <div class="row"><span class="k">Seniors</span><span class="v">Saturdays. At home, the women start at 12pm and the men at 2pm.<small>Check the fixture, as times can change.</small></span><span class="t">Sat</span></div>
-        <div class="row"><span class="k">Juniors</span><span class="v">Sundays. Times change week to week, so check the fixture.</span><span class="t">Sun</span></div>
+    <section class="h-sec h-white"><div class="wrap h-play with-photo">
+      <img src="img/photos/women-chaired.jpg" alt="The Roosterettes carrying a teammate off the ground" loading="lazy">
+      <div>${secHead("Not a player?")}
+        <p>We need volunteers on game day for the canteen, goal umpiring, timekeeping and running water.</p>
+        <p class="h-after"><a class="btn red" href="#contact-volunteering">Put your hand up</a></p>
       </div>
-      <div class="head" style="margin-top:50px"><h2 class="din">Fees</h2></div>
-      <p style="max-width:680px">In 2026 it was $250 for senior players and $120 for juniors. We'll post the 2027 fees when rego opens. Auskick and Superkick are $100.</p>
-    </div></section>
-
-    <section class="sec red"><div class="lines"></div><div class="wrap grid g2" style="gap:40px;align-items:center">
-      <div><h2 class="din" style="font-size:clamp(44px,6vw,76px)">Not a player?</h2>
-        <p style="font-size:18px;margin:14px 0 24px">The club runs on volunteers. The canteen, goal umpiring, timekeeping and running water all need a hand on game day.</p>
-        <a class="btn" href="#contact-volunteering">Put your hand up</a></div>
-      <div class="card photo" style="aspect-ratio:4/3;background-image:url('img/photos/women-chaired.jpg')"></div>
-    </div></section>
-
-    <section class="sec dark"><div class="wrap">
-      <div class="head"><h2 class="din">Contact</h2><a class="more" href="#contact">Send us a message</a></div>
-      <div class="rows">
-        <div class="row"><span class="k">Email</span><span class="v"><a href="mailto:${C.email}">${C.email}</a></span><span></span></div>
-        <div class="row"><span class="k">Phone</span><span class="v"><a href="tel:${C.phone.replace(/\s/g, "")}">${C.phone}</a><small>Club secretary</small></span><span></span></div>
-        <div class="row"><span class="k">Ground</span><span class="v">Rose Point Oval<small>${C.address}</small></span><a class="btn paper" href="${C.maps}" target="_blank" rel="noopener">Map</a></div>
-        <div class="row"><span class="k">Post</span><span class="v">${C.postal}</span><span></span></div>
-      </div>
-    </div></section>`;
+    </div></section></div>`;
   }
 
   const TOPICS = [

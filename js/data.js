@@ -154,12 +154,6 @@ window.CLUB = {
     toCome: ["Best and fairest, men and women, by year", "Junior best and fairest by year", "100 and 200 game players", "Presidents and senior coaches by year"]
   },
 
-  training: [
-    ["Men and women", "Tuesdays and Thursdays", "5:45 for 6pm", "Preseason is on now. New players welcome, just come down."],
-    ["Auskick and Superkick", "Thursdays", "5 to 6pm", "29 April to 19 August 2027"],
-    ["Junior teams", "Tuesdays and Thursdays", "5pm", "From the start of the season"]
-  ],
-
   programs: [
     { key: "men", title: "Senior Men", sub: "Saturdays, Black Diamond Men's Plate", photo: "img/photos/men-ruck.jpg",
       text: "Sam Howard is coaching in 2027 and he's after players, whether you've played for years or never at all.", link: "#/join" },
