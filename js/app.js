@@ -74,6 +74,9 @@
     return out;
   }
   const GAMES = games();
+  const start = g => { const m = (g.time || "").match(/(\d+):(\d+)(am|pm)/); return m ? (+m[1] % 12 + (m[3] === "pm" ? 12 : 0)) * 60 + +m[2] : 1440; };
+  const inOrder = (a, b) => a.date.localeCompare(b.date) || start(a) - start(b);
+  const place = g => g.ground === g.opp ? "away" : g.ground;
   /* A round counts as played once either senior game has a score, since one can be cancelled or a bye */
   const played = r => !!(r.men || r.women);
   const lastRound = () => [...S.rounds].reverse().find(played);
@@ -160,10 +163,7 @@
   const SAMPLE_TEXT = () => view === "game"
     ? "Made-up games, scores and players, to show how this page works in season."
     : "The 2027 draw isn't out yet. This shows how the page will look in season, with made-up games.";
-  const pageHead = (title, text, cls = "", extra = "") =>
-    `<section class="ph ${cls}"><div class="lines"></div><div class="wrap"><h1 class="din">${title}</h1>${text ? `<p>${text}</p>` : ""}${extra}</div></section>`;
-
-  /* The calm style: these go inside <div class="h-page">. The home page came first, the other pages are moving over one at a time. */
+  /* Every page goes inside <div class="h-page">: red at the top, then white and off-white sections with plain rows. */
   const pageTop = (title, text) => `<section class="h-top"><div class="wrap"><h1 class="din">${title}</h1>${text ? `<p>${text}</p>` : ""}</div></section>`;
   const secHead = (title, link, label, attrs = "") =>
     `<div class="h-head"><h2 class="din">${title}</h2>${link ? `<a class="h-more" href="${link}" ${attrs}>${label}</a>` : ""}</div>`;
@@ -174,14 +174,13 @@
   const info = (k, v) => `<div class="row"><b>${k}</b><span>${v}</span></div>`;              /* goes in .h-info */
   const team = (name, text) => `<div class="row"><b>${name}</b><small>${text}</small></div>`;   /* goes in .h-teamlist */
   const mapLink = () => `<a href="${C.maps}" target="_blank" rel="noopener">Map</a>`;
-  function ladderTable(k, rows = null) {
-    const L = ladder(k), show = rows ? L.slice(0, rows) : L;
+  function ladderTable(k) {
     return `<table class="ladder"><thead><tr><th>#</th><th>Team</th><th>P</th><th class="hide-s">W</th><th class="hide-s">L</th><th class="hide-s">D</th>
-      ${rows ? "" : `<th class="hide-s">F</th><th class="hide-s">A</th>`}<th>%</th><th>Pts</th>${rows ? "" : `<th class="hide-s">Form</th>`}</tr></thead><tbody>
-      ${show.map((t, i) => `<tr class="${t.team === "Singleton" ? "us" : ""}"><td>${i + 1}</td><td class="team">${t.team === "Singleton" ? "Singleton Roosters" : esc(t.team)}</td>
+      <th class="hide-s">F</th><th class="hide-s">A</th><th>%</th><th>Pts</th><th class="hide-s">Form</th></tr></thead><tbody>
+      ${ladder(k).map((t, i) => `<tr class="${t.team === "Singleton" ? "us" : ""}"><td>${i + 1}</td><td class="team">${t.team === "Singleton" ? "Singleton Roosters" : esc(t.team)}</td>
         <td>${t.p}</td><td class="hide-s">${t.w}</td><td class="hide-s">${t.l}</td><td class="hide-s">${t.d}</td>
-        ${rows ? "" : `<td class="hide-s">${t.f}</td><td class="hide-s">${t.a}</td>`}<td>${t.pct.toFixed(1)}</td><td class="pts">${t.pts}</td>
-        ${rows ? "" : `<td class="hide-s"><span class="form">${form(t, k).map(f => `<i class="${f}">${f}</i>`).join("")}</span></td>`}</tr>`).join("")}
+        <td class="hide-s">${t.f}</td><td class="hide-s">${t.a}</td><td>${t.pct.toFixed(1)}</td><td class="pts">${t.pts}</td>
+        <td class="hide-s form">${form(t, k).join(" ")}</td></tr>`).join("")}
       </tbody></table>`;
   }
   const usPos = k => ladder(k).findIndex(t => t.team === "Singleton") + 1;
@@ -245,8 +244,7 @@
   function homeGame() {
     const nr = nextRound(), lr = lastRound();
     const days = {};
-    const start = g => { const m = (g.time || "").match(/(\d+):(\d+)(am|pm)/); return m ? (+m[1] % 12 + (m[3] === "pm" ? 12 : 0)) * 60 + +m[2] : 1440; };
-    GAMES.filter(x => x.round === nr.round).sort((a, b) => a.date.localeCompare(b.date) || start(a) - start(b)).forEach(g => (days[g.date] = days[g.date] || []).push(g));
+    GAMES.filter(x => x.round === nr.round).sort(inOrder).forEach(g => (days[g.date] = days[g.date] || []).push(g));
     const ms = S.players.find(p => p.milestone);
     const news = reports().slice(0, 2);
     if (ms && !LIVE) news.unshift({ title: `${ms.name} plays game ${ms.milestone} on Saturday`, note: "Get there early for the guard of honour", number: ms.milestone, link: `#player-${slug(ms.name)}` });
@@ -284,90 +282,88 @@
   function fixtures() {
     const nr = nextRound();
     const list = GAMES.filter(g => fxGrade === "all" || g.grade === fxGrade);
-    const byRound = {};
-    list.forEach(g => (byRound[g.round] = byRound[g.round] || []).push(g));
+    const off = g => /CANCELLED|ABANDONED/.test(g.status || "");
+    const done = g => g.res || g.played || g.date < today();
+    const rounds = {};
+    list.filter(g => !done(g)).sort(inOrder).forEach(g => (rounds[g.round] = rounds[g.round] || []).push(g));
+    /* junior scores aren't shown, so their past games drop off */
+    const past = list.filter(g => done(g) && !g.junior).reverse();
     const chip = (k, l) => `<button class="${fxGrade === k ? "on" : ""}" data-fx="${k}">${l}</button>`;
-    return pageHead("Fixtures and results", "Tap Add to calendar on a game to save it to your phone.", "dark") + `
-    <section class="sec"><div class="wrap">
+    const offText = g => `<small>${/ABANDONED/.test(g.status) ? "Abandoned" : "Cancelled"}</small>`;
+    return `<div class="h-page">
+    ${pageTop("Fixtures and results", "Tap Add to save a game to your calendar.")}
+
+    <section class="h-sec h-white"><div class="wrap">
       ${sourceNote()}
       <div class="chips">${chip("all", "All teams")}${Object.entries(G).map(([k, g]) => chip(k, g.label)).join("")}</div>
-      ${Object.entries(byRound).map(([rn, gs]) => `
-        <div class="round-h"><span class="din">Round ${rn}</span><span class="d">${fmt(gs[0].date)}${gs.some(g => g.junior) && gs.some(g => !g.junior) ? " and " + fmt(addDays(gs[0].date, 1)) : ""}</span>
-          ${+rn === nr.round ? '<span class="tag red">This weekend</span>' : ""}</div>
-        ${gs.map(g => {
-          let right;
-          if (g.res) { const x = result(g.res); right = `<div class="sc">${g.res.ut} to ${g.res.tt}</div><span class="tag ${x.wl === "W" ? "red" : ""}">${x.text}</span>`; }
-          else if (/CANCELLED|ABANDONED/.test(g.status || "")) right = `<span class="tag line">${/ABANDONED/.test(g.status) ? "Abandoned" : "Cancelled"}</span>`;
-          else if (g.junior && g.played) right = `<span class="tag line">Played</span>`;
-          else right = `<div class="t">${g.time}</div><a class="cal" href="${gcal(g)}" target="_blank" rel="noopener">Add to calendar</a>`;
-          return `<div class="fx ${+rn === nr.round ? "next" : ""}">
-            <div class="g">${G[g.grade].label}<small>${fmt(g.date)}</small></div>
-            <div class="m"><div class="o">v ${esc(g.opp)}</div><div class="w">${esc(g.ground)}${g.home ? ' <span class="tag red" style="margin-left:6px">Home</span>' : ""}</div></div>
-            <div class="r">${right}</div></div>`; }).join("")}`).join("")}
-      <p style="margin-top:30px;font-size:14px;color:#555">Junior scores aren't shown. Official draws are on <a href="${C.playhq.seniors}" target="_blank" rel="noopener">PlayHQ (seniors)</a> and <a href="${C.playhq.juniors}" target="_blank" rel="noopener">PlayHQ (juniors)</a>.</p>
-    </div></section>`;
+      ${secHead("Coming up")}
+      ${Object.entries(rounds).map(([rn, gs]) => `<div class="h-round"><h3>Round ${rn}${+rn === nr.round && view === "game" ? ", this weekend" : ""}</h3>
+        ${gs.map(g => `<div class="row"><span class="day">${fmt(g.date)}<small>${g.time || "Time to come"}</small></span>
+          <div><b>${G[g.grade].label}</b><small>v ${esc(g.opp)}, ${esc(place(g))}</small></div>
+          ${off(g) ? offText(g) : g.time ? `<a class="h-more" href="${gcal(g)}" target="_blank" rel="noopener" aria-label="Add ${esc(G[g.grade].label)} v ${esc(g.opp)} to your calendar">Add</a>` : ""}</div>`).join("")}</div>`).join("") || "<p>No games coming up.</p>"}
+    </div></section>
+
+    ${past.length ? `<section class="h-sec"><div class="wrap">
+      ${secHead("Results")}
+      <div class="h-scores">${past.map(g => `<div class="row"><div><b>${G[g.grade].label} v ${esc(g.opp)}</b><small>Round ${g.round}, ${fmt(g.date)}, ${esc(place(g))}</small></div>
+        <div>${g.res ? `<b class="sc">${g.res.ut} to ${g.res.tt}</b><small>${result(g.res).text}</small>` : off(g) ? offText(g) : "<small>Score to come</small>"}</div></div>`).join("")}</div>
+    </div></section>` : ""}
+
+    <section class="h-sec h-white"><div class="wrap">
+      <p>Junior scores aren't shown. The official draws are on PlayHQ for <a href="${C.playhq.seniors}" target="_blank" rel="noopener">seniors</a> and <a href="${C.playhq.juniors}" target="_blank" rel="noopener">juniors</a>.</p>
+    </div></section></div>`;
   }
 
   let ladTab = "men";
   function ladderPage() {
-    const kick = goalKickers(ladTab).slice(0, 8);
-    return pageHead("Ladder", "Black Diamond Men's Plate and Women's Plate.") + `
-    <section class="sec"><div class="wrap">
+    const kick = goalKickers(ladTab).slice(0, 5);
+    const chip = (k, l) => `<button class="${ladTab === k ? "on" : ""}" data-lad="${k}">${l}</button>`;
+    return `<div class="h-page">
+    ${pageTop("Ladder")}
+    <section class="h-sec h-white"><div class="wrap">
       ${sourceNote()}
-      <div class="tabs"><button class="${ladTab === "men" ? "on" : ""}" data-lad="men">Men's Plate</button><button class="${ladTab === "women" ? "on" : ""}" data-lad="women">Women's Plate</button></div>
-      <div class="card" style="padding:10px 18px 14px">${ladderTable(ladTab)}</div>
-      ${kick.length ? `<h2 class="din" style="font-size:48px;margin:50px 0 16px">Leading goal kickers</h2>
-      <table class="log"><thead><tr><th>#</th><th>Player</th><th>Goals</th></tr></thead><tbody>
-        ${kick.map(([n, v], i) => `<tr><td>${i + 1}</td><td><a href="#player-${slug(n)}" style="font-weight:700">${esc(n)}</a></td><td>${v}</td></tr>`).join("")}</tbody></table>` : ""}
-    </div></section>`;
+      <div class="chips">${chip("men", "Men's Plate")}${chip("women", "Women's Plate")}</div>
+      ${ladderTable(ladTab)}
+    </div></section>
+    ${kick.length ? `<section class="h-sec"><div class="wrap">
+      ${secHead("Leading goal kickers")}
+      <div class="h-scores">${kick.map(([n, v]) => `<div class="row">${S.players.some(p => p.name === n) ? `<a href="#player-${slug(n)}"><b>${esc(n)}</b></a>` : `<b>${esc(n)}</b>`}<b class="sc">${v}</b></div>`).join("")}</div>
+    </div></section>` : ""}</div>`;
   }
 
-  let plTab = "all";
-  function playerCard(p) {
-    return `<a class="card pl" href="#player-${slug(p.name)}">
-      <div class="face ${p.grade}"><span class="crest"><img src="img/brand/Roosters-crest-transparent.png" alt=""></span><span class="no">${p.no}</span>
-      ${p.milestone && view === "game" ? `<span class="ms sticker" style="padding:6px 10px"><span class="caps" style="font-size:10px;color:#fff">${p.milestone}th this week</span></span>` : ""}</div>
-      <div class="body"><h3>${esc(p.name)}</h3><div class="pos">${esc(p.pos)}, ${p.games} games</div></div></a>`;
-  }
   function players() {
-    const list = S.players.filter(p => plTab === "all" || p.grade === plTab);
-    const tab = (k, l) => `<button class="${plTab === k ? "on" : ""}" data-pl="${k}">${l}</button>`;
-    return pageHead("Meet the players", "Tap a player to see their games and goals.", "dark") + `
-    <section class="sec"><div class="wrap">
-      ${sampleNote("These players are made up. Real profiles would use each player's photo, added once they've said yes.")}
-      <div class="tabs">${tab("all", "Everyone")}${tab("men", "Senior Men")}${tab("women", "Roosterettes")}</div>
-      <div class="grid g4">${list.map(playerCard).join("")}</div>
-      <p style="margin-top:30px;font-size:14px;color:#555">Junior players don't get profile pages.</p>
-    </div></section>`;
+    const squad = k => `<div class="h-teams h-squad">${S.players.filter(p => p.grade === k).map(p => `<a href="#player-${slug(p.name)}"><span class="no">${p.no}</span>
+      <span><b>${esc(p.name)}</b><small>${esc(p.pos)}, ${p.games} games${p.milestone && view === "game" ? `. Plays game ${p.milestone} this week` : ""}</small></span></a>`).join("")}</div>`;
+    return `<div class="h-page">
+    ${pageTop("Players")}
+    <section class="h-sec h-white"><div class="wrap">
+      ${sampleNote("These players are made up. Real ones would have a photo, added once they've said yes.")}
+      <div class="h-two"><div>${secHead("Senior Men")}${squad("men")}</div><div>${secHead("Roosterettes")}${squad("women")}</div></div>
+      <p class="h-after">Junior players don't get profile pages.</p>
+    </div></section></div>`;
   }
+  const sponsorMsg = p => `href="#contact-player-sponsorship" data-msg="${esc(`I'd like to sponsor ${p.name} for the 2027 season.`)}"`;
   function player(id) {
     const p = S.players.find(x => slug(x.name) === id);
     if (!p) return notFound();
-    const s = playerSeason(p), logo = p.sponsor && sponsorLogo(p.sponsor);
-    return `<section class="sec"><div class="wrap">
-      <p style="margin-bottom:20px"><a href="#players" class="caps" style="font-size:12px;text-decoration:none">&larr; All players</a></p>
+    const s = playerSeason(p), logo = p.sponsor && sponsorLogo(p.sponsor), first = esc(p.name.split(" ")[0]);
+    const stat = (n, l) => `<div><b>${n}</b><small>${l}</small></div>`;
+    return `<div class="h-page">
+    <section class="h-sec h-white"><div class="wrap"><div class="h-article">
+      <a class="h-more" href="#players">All players</a>
+      <h1 class="din">${esc(p.name)}</h1>
+      <small>${p.grade === "women" ? "Roosterettes" : "Senior Men"}, ${esc(p.pos.toLowerCase())}, number ${p.no}</small>
+      <div class="h-stats">${stat(p.games, "club games")}${stat(s.games, "games in 2027")}${stat(s.goals, "goals in 2027")}</div>
       ${sampleNote("A made-up player, to show the layout.")}
-      <div class="profile">
-        <div class="pl" style="pointer-events:none"><div class="face ${p.grade} card" style="aspect-ratio:4/5"><span class="crest"><img src="img/brand/Roosters-crest-transparent.png" alt=""></span><span class="no" style="font-size:240px">${p.no}</span></div></div>
-        <div>
-          <span class="tag red">${p.grade === "women" ? "Roosterettes" : "Senior Men"}</span>
-          <h1 class="din" style="margin-top:12px">${esc(p.name)}</h1>
-          <p style="font-size:18px;font-weight:600">${esc(p.pos)}, number ${p.no}</p>
-          <div class="stats">
-            <div class="card"><div class="n">${p.games}</div><div class="l">Club games</div></div>
-            <div class="card"><div class="n">${s.games}</div><div class="l">Games in 2027</div></div>
-            <div class="card"><div class="n">${s.goals}</div><div class="l">Goals in 2027</div></div>
-          </div>
-          ${p.sponsor ? `<div class="card" style="padding:16px 20px;display:flex;align-items:center;gap:18px;margin-bottom:22px">
-            <span class="caps" style="font-size:11px;color:var(--muted)">Sponsored by</span>${logo ? `<img src="${logo}" alt="${esc(p.sponsor)}" style="height:54px;width:auto;max-width:200px;object-fit:contain">` : `<b>${esc(p.sponsor)}</b>`}</div>` : `<div class="card" style="padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:22px">
-            <span style="font-weight:600">${esc(p.name.split(" ")[0])} doesn't have a sponsor yet.</span><a class="btn red" href="#contact-player-sponsorship" data-msg="${esc(`I'd like to sponsor ${p.name} for the 2027 season.`)}">Sponsor ${esc(p.name.split(" ")[0])}</a></div>`}
-          <ul class="facts">${p.facts.map(f => { const i = f.indexOf(":"); return i > 0 ? `<li><b>${esc(f.slice(0, i))}</b>${esc(f.slice(i + 1).trim())}</li>` : `<li>${esc(f)}</li>`; }).join("")}</ul>
-          <h2 class="din" style="font-size:36px;margin-bottom:12px">2027 games</h2>
-          <table class="log"><thead><tr><th>Round</th><th>Opponent</th><th>Result</th><th>Goals</th></tr></thead><tbody>
-            ${s.log.map(x => `<tr><td>${x.r.round}</td><td>${esc(x.r.opp)}${x.best ? ' <span class="tag red" style="margin-left:4px">Best</span>' : ""}</td><td>${x.res.text}</td><td>${x.goals || ""}</td></tr>`).join("")}</tbody></table>
-        </div>
-      </div>
-    </div></section>`;
+      <div class="h-teamlist">${p.facts.map(f => { const i = f.indexOf(":"); return i > 0 ? team(esc(f.slice(0, i)), esc(f.slice(i + 1).trim())) : team(esc(f), ""); }).join("")}
+        ${p.sponsor ? `<div class="row h-sponsor"><b>Sponsored by</b><small>${esc(p.sponsor)}</small>${logo ? `<img src="${logo}" alt="">` : ""}</div>`
+          : `<div class="row h-sponsor"><b>${first} doesn't have a sponsor yet</b><a class="h-more" ${sponsorMsg(p)}>Sponsor ${first}</a></div>`}</div>
+    </div></div></section>
+    <section class="h-sec"><div class="wrap"><div class="h-article">
+      ${secHead("2027 games")}
+      <div class="h-scores">${[...s.log].reverse().map(x => { const bits = [x.goals ? `${x.goals} goal${x.goals > 1 ? "s" : ""}` : "", x.best ? "player of the match" : ""].filter(Boolean).join(", ");
+        return `<div class="row"><div><b>Round ${x.r.round} v ${esc(x.r.opp)}</b>${bits ? `<small>${bits[0].toUpperCase() + bits.slice(1)}</small>` : ""}</div><div>${x.res.text}</div></div>`; }).join("")}</div>
+    </div></div></section></div>`;
   }
 
   const newsItems = items => newsList(items.map(n => ({ ...n, note: `${esc(n.tag)}, ${fmtYear(n.date)}` })));
@@ -440,52 +436,56 @@
   }
 
   function club() {
-    return pageHead("Our club", "Founded in 1982.", "dark") + `
-    <section class="sec"><div class="wrap grid g2" style="gap:50px;align-items:center">
-      <div>${C.history.map(p => `<p style="font-size:17px;margin-bottom:16px">${esc(p)}</p>`).join("")}</div>
-      <div class="grid" style="gap:16px"><div class="card photo" style="aspect-ratio:16/10;background-image:url('img/photos/team-men.jpg')"></div>
-        <div class="card photo" style="aspect-ratio:16/10;background-image:url('img/photos/team-women.jpg')"></div></div>
+    return `<div class="h-page">
+    ${pageTop("Our club", "Founded in 1982.")}
+
+    <section class="h-sec h-white"><div class="wrap h-play with-photo from-top">
+      <img src="img/photos/team-men.jpg" alt="The senior men's team">
+      <div class="h-text">${secHead("History")}${C.history.map(p => `<p>${esc(p)}</p>`).join("")}</div>
     </div></section>
 
-    <section class="sec red"><div class="lines"></div><div class="wrap grid g2 ethos-grid">
-      <div><div class="head"><h2 class="din">What we're about</h2></div>
+    <section class="h-sec"><div class="wrap h-two">
+      <div>${secHead("2027 committee")}<div class="h-info half">${C.committee.map(([r, n]) => info(r, n)).join("")}</div></div>
+      <div>${secHead("Senior coaches")}<div class="h-info half">${C.coaches.map(([r, n]) => info(r, n)).join("")}</div>
+        <p class="h-after">The committee meets on the second Monday of the month. Want to help out? <a href="#contact-volunteering">Send us a message</a>.</p></div>
+    </div></section>
+
+    <section class="h-sec h-white"><div class="wrap h-two">
+      <div>${secHead("What we're about")}
         ${draftNote("Wording for the committee to agree on.")}
-        <p style="font-size:17px;margin-bottom:22px">${esc(C.ethos.intro)}</p>
-        <div class="ethos">${C.ethos.points.map(([h, t]) => `<div><h3 class="din">${esc(h)}</h3><p>${esc(t)}</p></div>`).join("")}</div></div>
-      <div class="song-card card"><h3 class="din">Club song</h3><div class="song">${C.song.map(l => `<span>${esc(l)}</span>`).join("")}</div></div>
+        <p>${esc(C.ethos.intro)}</p>
+        <div class="h-teamlist h-after">${C.ethos.points.map(([h, t]) => team(esc(h), esc(t))).join("")}</div></div>
+      <div>${secHead("Club song")}<p class="h-song">${C.song.map(esc).join("<br>")}</p></div>
     </div></section>
 
-    <section class="sec"><div class="wrap">
-      <div class="head"><h2 class="din">2027 committee</h2></div>
-      <div class="people">${C.committee.map(([r, n]) => `<div class="card"><div class="role">${r}</div><div class="who">${n}</div></div>`).join("")}</div>
-      <div class="head" style="margin-top:50px"><h2 class="din">Senior coaches</h2></div>
-      <div class="people">${C.coaches.map(([r, n, x]) => `<div class="card"><div class="role">${r}</div><div class="who">${n}</div><div class="note">${x}</div></div>`).join("")}</div>
-      <p style="margin-top:24px">The committee meets on the second Monday of the month. Want to help out? <a href="#contact-volunteering">Send us a message</a>.</p>
-    </div></section>
-
-
-    <section class="sec paper2"><div class="wrap">
-      <div class="head"><h2 class="din">More about the club</h2></div>
-      <div class="btns"><a class="btn red" href="#honours">Honour boards</a><a class="btn" href="#conduct">Code of conduct</a><a class="btn" href="#shop">Club merch</a><a class="btn ghost" href="https://www.singletonroosters.com.au/?page_id=1425" target="_blank" rel="noopener">Constitution</a></div>
-    </div></section>`;
+    <section class="h-sec"><div class="wrap">
+      ${secHead("More about the club")}
+      <div class="h-teams">
+        <a href="#honours"><b>Honour boards</b><small>Premierships and life members</small></a>
+        <a href="#conduct"><b>Code of conduct</b></a>
+        <a href="#shop"><b>Club merch</b></a>
+        <a href="https://www.singletonroosters.com.au/?page_id=1425" target="_blank" rel="noopener"><b>Constitution</b><small>On the current club website</small></a>
+      </div>
+    </div></section></div>`;
   }
 
   function sponsors() {
-    const tile = ([n, f]) => `<div class="card sp-tile"><img src="img/sponsors/${f}" alt="${esc(n)}" loading="lazy"><span>${esc(n)}</span></div>`;
-    return pageHead("Our sponsors", "") + `
-    <section class="sec"><div class="wrap">
-      <div class="head"><h2 class="din">Major sponsors</h2></div>
-      <div class="sp-major">${C.sponsors.major.map(s => `<div class="card"><img src="img/sponsors/${s.logo}" alt="${esc(s.name)}"><b style="font-size:18px">${esc(s.name)}</b><span style="color:#666;font-size:14px">${esc(s.note)}</span></div>`).join("")}</div>
-      <div class="head" style="margin-top:56px"><h2 class="din">Club sponsors</h2></div>
-      <div class="grid g4">${C.sponsors.club.map(tile).join("")}</div>
-      <div class="head" style="margin-top:56px"><h2 class="din">Player sponsors</h2><a class="more" href="#sponsor-a-player">Sponsor a player</a></div>
-      <div class="grid g4">${C.sponsors.player.map(tile).join("")}</div>
+    const logo = (n, f) => `<div><img src="img/sponsors/${f}" alt="" loading="lazy"><small>${esc(n)}</small></div>`;
+    return `<div class="h-page">
+    ${pageTop("Our sponsors")}
+    <section class="h-sec h-white"><div class="wrap">
+      ${secHead("Major sponsors")}
+      <div class="h-logos major">${C.sponsors.major.map(s => logo(s.name, s.logo)).join("")}</div>
+      ${secHead("Club sponsors")}
+      <div class="h-logos">${C.sponsors.club.map(([n, f]) => logo(n, f)).join("")}</div>
+      ${secHead("Player sponsors", "#sponsor-a-player", "Sponsor a player")}
+      <div class="h-logos">${C.sponsors.player.map(([n, f]) => logo(n, f)).join("")}</div>
     </div></section>
-    <section class="sec dark"><div class="lines"></div><div class="wrap" style="max-width:820px;text-align:center">
-      <h2 class="din" style="font-size:clamp(42px,6vw,72px)">Want to sponsor the Roosters?</h2>
-      <p style="font-size:18px;margin:16px 0 26px">Your logo goes on every page of the website and on our game day posts. Get in touch and we'll send you the options.</p>
-      <div class="btns" style="justify-content:center"><a class="btn red" href="#contact-sponsorship">Send us a message</a><a class="btn paper" href="#sponsor-a-player">Sponsor a player</a></div>
-    </div></section>`;
+    <section class="h-sec"><div class="wrap h-text">
+      ${secHead("Sponsor the Roosters")}
+      <p>Your logo goes on every page of the website and on our game day posts. Get in touch and we'll send you the options.</p>
+      <p class="h-after"><a class="btn red" href="#contact-sponsorship">Send us a message</a></p>
+    </div></section></div>`;
   }
 
   function join() {
@@ -538,25 +538,26 @@
   function contact(topic) {
     if (!TOPICS.some(([k]) => k === topic)) topic = "general";
     const msg = prefill.topic === topic ? prefill.text : "";
-    return pageHead("Contact us", "This form goes to the club's email.", "dark") + `
-    <section class="sec"><div class="wrap contact-grid">
-      <form class="card contact-form" novalidate>
+    return `<div class="h-page">
+    ${pageTop("Contact us")}
+    <section class="h-sec h-white"><div class="wrap contact-grid">
+      <form class="contact-form" novalidate>
         <label>Your name<input name="name" autocomplete="name" required></label>
         <label>Email<input name="email" type="email" autocomplete="email" required></label>
-        <label><b>Phone <span>(optional)</span></b><input name="phone" type="tel" autocomplete="tel"></label>
+        <label><span>Phone <i>(optional)</i></span><input name="phone" type="tel" autocomplete="tel"></label>
         <label>What's it about?<select name="topic">${TOPICS.map(([k, t]) => `<option value="${k}"${k === topic ? " selected" : ""}>${t}</option>`).join("")}</select></label>
-        <label>Message<textarea name="message" rows="6" required>${esc(msg)}</textarea></label>
+        <label>Message<textarea name="message" rows="5" required>${esc(msg)}</textarea></label>
         <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
         <p class="form-msg" role="status" hidden></p>
         <button class="btn red" type="submit">Send message</button>
       </form>
-      <div class="rows contact-rows">
-        <div class="row"><span class="k">Email</span><span class="v"><a href="mailto:${C.email}">${C.email}</a></span><span></span></div>
-        <div class="row"><span class="k">Phone</span><span class="v"><a href="tel:${C.phone.replace(/\s/g, "")}">${C.phone}</a><small>Club secretary</small></span><span></span></div>
-        <div class="row"><span class="k">Ground</span><span class="v">Rose Point Oval<small>${C.address}</small></span><a class="btn" href="${C.maps}" target="_blank" rel="noopener">Map</a></div>
-        <div class="row"><span class="k">Post</span><span class="v">${C.postal}</span><span></span></div>
+      <div class="h-info">
+        ${info("Email", `<a href="mailto:${C.email}">${C.email}</a>`)}
+        ${info("Phone", `<a href="tel:${C.phone.replace(/\s/g, "")}">${C.phone}</a><small>Club secretary</small>`)}
+        ${info("Ground", `Rose Point Oval, Ryan Avenue. ${mapLink()}`)}
+        ${info("Post", C.postal)}
       </div>
-    </div></section>`;
+    </div></section></div>`;
   }
 
   async function sendContact(form) {
@@ -589,94 +590,86 @@
 
   function sponsorPlayer() {
     const PS = C.playerSponsorship;
-    const open = S.players.filter(p => !p.sponsor);
-    const taken = S.players.filter(p => p.sponsor);
-    return pageHead("Sponsor a player", "A business or a family can sponsor one player for the season.", "red") + `
-    <section class="sec"><div class="wrap">
+    return `<div class="h-page">
+    ${pageTop("Sponsor a player", "A business or a family can sponsor one player for the season.")}
+
+    <section class="h-sec h-white"><div class="wrap">
+      ${secHead("What you get")}
       ${draftNote("The price and what's included are for the committee to decide.")}
-      <div class="ps-top">
-        <div class="ps-price card"><span class="caps">For the 2027 season</span><div class="din">${PS.price ? esc(PS.price) : "Price to come"}</div><a class="btn red" href="#contact-player-sponsorship">Sponsor a player</a></div>
-        <div class="ethos ps-inc">${PS.includes.map(([h, t]) => `<div><h3 class="din">${esc(h)}</h3><p>${esc(t)}</p></div>`).join("")}</div>
-      </div>
+      <div class="h-teamlist">${PS.includes.map(([h, t]) => team(esc(h), esc(t))).join("")}${team("Price", PS.price ? `${esc(PS.price)} for the season` : "To come")}</div>
+      <p class="h-after"><a class="btn red" href="#contact-player-sponsorship">Send us a message</a></p>
     </div></section>
 
-    <section class="sec dark"><div class="lines"></div><div class="wrap">
-      <div class="head"><h2 class="din">How it works</h2></div>
-      <ol class="ps-steps">${PS.steps.map(t => `<li>${esc(t)}</li>`).join("")}</ol>
+    <section class="h-sec"><div class="wrap">
+      ${secHead("How it works")}
+      <ol class="h-steps">${PS.steps.map(t => `<li>${esc(t)}</li>`).join("")}</ol>
     </div></section>
 
-    <section class="sec"><div class="wrap">
-      <div class="head"><h2 class="din">Players without a sponsor</h2><a class="more" href="#players">All players</a></div>
-      ${sampleNote("Made-up players, to show how this works. The real list would update itself as players are sponsored.")}
-      <div class="grid g4">${open.map(p => `<div class="card ps-player"><a class="pl" href="#player-${slug(p.name)}"><div class="face ${p.grade} card"><span class="crest"><img src="img/brand/Roosters-crest-transparent.png" alt=""></span><span class="no">${p.no}</span></div></a>
-        <div class="ps-body"><b>${esc(p.name)}</b><span>${p.grade === "women" ? "Roosterettes" : "Senior Men"}, ${esc(p.pos.toLowerCase())}</span>
-        <a class="btn red" href="#contact-player-sponsorship" data-msg="${esc(`I'd like to sponsor ${p.name} for the 2027 season.`)}">Sponsor ${esc(p.name.split(" ")[0])}</a></div></div>`).join("")}</div>
-
-      <div class="head" style="margin-top:60px"><h2 class="din">Our player sponsors</h2></div>
-      <div class="grid g4">${C.sponsors.player.map(([n, f]) => {
-        const who = taken.filter(p => p.sponsor === n).map(p => p.name.split(" ")[0]);
-        return `<div class="card sp-tile"><img src="img/sponsors/${f}" alt="${esc(n)}" loading="lazy"><span>${esc(n)}${who.length ? `<small>Sponsoring ${esc(listJoin(who))}</small>` : ""}</span></div>`; }).join("")}</div>
-    </div></section>`;
+    <section class="h-sec h-white"><div class="wrap">
+      ${secHead("Players without a sponsor")}
+      ${sampleNote("Made-up players. The real list would update itself as players are sponsored.")}
+      <div class="h-scores">${S.players.filter(p => !p.sponsor).map(p => `<div class="row"><div><a href="#player-${slug(p.name)}"><b>${esc(p.name)}</b></a><small>${p.grade === "women" ? "Roosterettes" : "Senior Men"}, ${esc(p.pos.toLowerCase())}</small></div>
+        <a class="h-more" ${sponsorMsg(p)} aria-label="Sponsor ${esc(p.name)}">Sponsor</a></div>`).join("")}</div>
+    </div></section></div>`;
   }
 
-  /* one item card, used on the shop page and the homepage */
-  function shopCard(it) {
-    const buy = C.shop.url
-      ? `<a class="btn red" href="${C.shop.url}" target="_blank" rel="noopener">Buy</a>`
-      : `<a class="btn red" href="#contact-merch" data-msg="${esc(`I'd like to order: ${it.name}. Size: `)}">Order</a>`;
-    return `<div class="card shop-item">
-        <div class="shop-pic ${it.colour}"><span class="crest"><img src="img/brand/Roosters-crest-transparent.png" alt=""></span><span class="din">${esc(it.name)}</span></div>
-        <div class="shop-body"><div><b>${esc(it.name)}</b><span>${esc(it.sizes)}</span></div><div class="shop-price din">${esc(it.price)}</div></div>
-        <div class="shop-buy">${buy}</div></div>`;
-  }
   function shop() {
     const SH = C.shop;
-    return pageHead("Club merch", "", "dark") + `
-    <section class="sec"><div class="wrap">
+    const buy = it => SH.url ? `<a class="h-more" href="${SH.url}" target="_blank" rel="noopener" aria-label="Buy ${esc(it.name)}">Buy</a>`
+      : `<a class="h-more" href="#contact-merch" data-msg="${esc(`I'd like to order: ${it.name}. Size: `)}" aria-label="Order ${esc(it.name)}">Order</a>`;
+    return `<div class="h-page">
+    ${pageTop("Club merch")}
+    <section class="h-sec h-white"><div class="wrap">
       ${sampleNote("Made-up items and prices, to show the layout. Real gear would have photos.")}
-      <div class="grid g3 shop">${SH.items.map(shopCard).join("")}</div>
+      <div class="h-scores h-shop">${SH.items.map(it => `<div class="row"><div><b>${esc(it.name)}</b><small>${esc(it.sizes)}</small></div><b class="sc">${esc(it.price)}</b>${buy(it)}</div>`).join("")}</div>
     </div></section>
-
-    <section class="sec paper2"><div class="wrap">
-      <div class="head"><h2 class="din">How it works</h2></div>
+    <section class="h-sec"><div class="wrap">
+      ${secHead("How it works")}
       ${draftNote("For the committee to decide.")}
-      <div class="rows">${SH.how.map(([k, v]) => `<div class="row"><span class="k">${esc(k)}</span><span class="v">${esc(v)}</span><span></span></div>`).join("")}</div>
-    </div></section>`;
+      <div class="h-info">${SH.how.map(([k, v]) => info(esc(k), esc(v))).join("")}</div>
+    </div></section></div>`;
   }
 
   function honours() {
-    return pageHead("Honour boards", "", "dark") + `
-    <section class="sec red"><div class="lines"></div><div class="wrap">
-      <div class="head"><h2 class="din">Premierships</h2></div>
-      <div class="grid g2" style="gap:40px">
-        <div><div class="caps" style="margin-bottom:14px">Men</div><div class="prem">${C.premierships.men.map(y => `<span class="sticker">${y}</span>`).join("")}</div>
-             <div class="caps" style="margin:30px 0 14px">Women</div><div class="prem">${C.premierships.women.map(y => `<span class="sticker">${y}</span>`).join("")}</div></div>
-        <div><div class="caps" style="margin-bottom:14px">Juniors</div><ul class="plain-list" style="columns:1">${C.premierships.juniors.map(j => `<li style="border-color:rgba(255,255,255,.25)">${esc(j)}</li>`).join("")}</ul></div>
+    const P = C.premierships;
+    return `<div class="h-page">
+    ${pageTop("Honour boards")}
+    <section class="h-sec h-white"><div class="wrap">
+      ${secHead("Premierships")}
+      <div class="h-info">
+        ${info("Men", P.men.join(", "))}
+        ${info("Women", P.women.join(", "))}
       </div>
+      <h3 class="h-sub">Juniors</h3>
+      <div class="h-info">${P.juniors.map(j => info(j.slice(0, 4), esc(j.slice(5)))).join("")}</div>
     </div></section>
 
-    <section class="sec dark"><div class="wrap">
-      <div class="head"><h2 class="din">Life members</h2></div>
-      <ul class="plain-list">${C.lifeMembers.map(([n, d]) => `<li>${n}${d ? ' <span class="dec">(dec.)</span>' : ""}</li>`).join("")}</ul>
+    <section class="h-sec"><div class="wrap">
+      ${secHead("Life members")}
+      <ul class="plain-list">${C.lifeMembers.map(([n, d]) => `<li>${n}${d ? " <small>(dec.)</small>" : ""}</li>`).join("")}</ul>
     </div></section>
 
-    <section class="sec"><div class="wrap">
-      <div class="head"><h2 class="din">Still to come</h2></div>
-      <p style="max-width:680px;margin-bottom:20px">We're putting these boards together from old presentation night records. If you've got programs, photos or a good memory, <a href="#contact">send us a message</a>.</p>
-      <div class="grid g2">${C.honours.toCome.map(t => `<div class="card todo"><span class="caps red-text">Coming soon</span><h3 class="din">${esc(t)}</h3></div>`).join("")}</div>
-    </div></section>`;
+    <section class="h-sec h-white"><div class="wrap">
+      ${secHead("Still to come")}
+      <ul class="h-bullets">${C.honours.toCome.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
+      <p class="h-after">We're putting these together from old presentation night records. If you've got programs, photos or a good memory, <a href="#contact">send us a message</a>.</p>
+    </div></section></div>`;
   }
 
   function conduct() {
-    return pageHead("Code of conduct", "") + `
-    <section class="sec"><div class="wrap">
+    return `<div class="h-page">
+    ${pageTop("Code of conduct")}
+    <section class="h-sec h-white"><div class="wrap">
       ${draftNote("For the committee to approve before this goes live.")}
-      <div class="grid g3 conduct">${C.conduct.map(([who, rules]) => `<div class="card"><h3 class="din">${esc(who)}</h3><ul>${rules.map(r => `<li>${esc(r)}</li>`).join("")}</ul></div>`).join("")}</div>
-      <p style="max-width:720px;margin-top:30px">As an AFL club we also follow AFL NSW/ACT's codes of conduct and its rules on member protection and child safety. If something's not right, talk to any committee member or <a href="#contact">send us a message</a>. It stays confidential.</p>
-    </div></section>`;
+      <div class="h-three">${C.conduct.map(([who, rules]) => `<div>${secHead(esc(who))}<ul class="h-bullets">${rules.map(r => `<li>${esc(r)}</li>`).join("")}</ul></div>`).join("")}</div>
+    </div></section>
+    <section class="h-sec"><div class="wrap h-text">
+      <p>As an AFL club we also follow AFL NSW/ACT's codes of conduct and its rules on member protection and child safety.</p>
+      <p>If something's not right, talk to any committee member or <a href="#contact">send us a message</a>. It stays confidential.</p>
+    </div></section></div>`;
   }
 
-  const notFound = () => `<section class="sec"><div class="wrap"><h1 class="din" style="font-size:80px">Not found</h1><p><a href="#home">Back to the home page</a></p></div></section>`;
+  const notFound = () => `<div class="h-page">${pageTop("Page not found")}<section class="h-sec h-white"><div class="wrap"><p><a href="#home">Back to the home page</a></p></div></section></div>`;
 
   /* ---------- router ---------- */
   const routes = {
@@ -694,7 +687,7 @@
     else html = (routes[page] || notFound)();
     if (page === "honours" || page === "conduct" || page === "shop") page = "club";
     if (page === "sponsor-a-player") page = "sponsors";
-    app.innerHTML = `<div class="fade-in">${html}</div>` + sponsorStrip();
+    app.innerHTML = `<div class="fade-in">${html}</div>` + (location.hash === "#sponsors" ? "" : sponsorStrip());
     document.querySelectorAll(".nav a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + page && page !== ""));
     document.querySelectorAll(".demo [data-view]").forEach(b => b.classList.toggle("on", b.dataset.view === view));
     document.querySelector(".nav").classList.remove("open");
@@ -706,7 +699,7 @@
   });
 
   document.addEventListener("click", e => {
-    const t = e.target.closest("[data-view],[data-fx],[data-lad],[data-pl],[data-fxset],[data-msg],.burger");
+    const t = e.target.closest("[data-view],[data-fx],[data-lad],[data-fxset],[data-msg],.burger");
     if (!t) return;
     if (t.matches(".burger")) { document.querySelector(".nav").classList.toggle("open"); return; }
     if (t.dataset.view) { view = t.dataset.view; try { localStorage.setItem("roosters-view", view); } catch (err) {} render(); window.scrollTo(0, 0); return; }
@@ -715,7 +708,6 @@
       prefill = { topic: h, text: t.dataset.msg }; if (location.hash === t.getAttribute("href")) render(); return; }
     if (t.dataset.fx) { fxGrade = t.dataset.fx; render(); return; }
     if (t.dataset.lad) { ladTab = t.dataset.lad; render(); return; }
-    if (t.dataset.pl) { plTab = t.dataset.pl; render(); return; }
   });
 
   render();

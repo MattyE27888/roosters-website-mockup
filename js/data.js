@@ -27,8 +27,7 @@ window.CLUB = {
   history: [
     "Singleton Australian Football Club was founded in 1982, though footy has been played in Singleton since the late 1800s. The club has always had a strong link with the Lone Pine Army Base, and with the mining and farming families around town.",
     "From 1997 to 2005 the club didn't field a senior side and built up its juniors instead. In 2006 we came back with Reserves and Under 18s in the Black Diamond AFL, and made the finals in our first year. The men won First Division premierships in 2009, 2010, 2012 and 2016. First Division was the grade below the Black Diamond Cup, and in 2011 we had a team in the Cup for the first time since 1996.",
-    "Our women's team, the Roosterettes, won the premiership in 2020. Our junior girls won flags in 2020, 2021 and 2022, and in 2027 we're adding an Under 13 Girls team. These days the men and women both play in the Black Diamond Plate on Saturdays.",
-    "Singleton is a growing town with plenty of work around it, and we're always after new players, volunteers and families. If you want to be involved, get in touch."
+    "Our women's team, the Roosterettes, won the premiership in 2020. Our junior girls won flags in 2020, 2021 and 2022, and in 2027 we're adding an Under 13 Girls team. These days the men and women both play in the Black Diamond Plate on Saturdays."
   ],
   premierships: {
     men: ["1985", "2009", "2010", "2012", "2016"],
@@ -58,8 +57,8 @@ window.CLUB = {
     ["Secretary", "Charli Wyatt"], ["Treasurer", "Mitchell Gaffney"]
   ],
   coaches: [
-    ["Senior Men", "Sam Howard", "2026 Finals Player and Men's Plate Team of the Year"],
-    ["Roosterettes", "Mal Draper", "With Andy and Cat as assistants"]
+    ["Senior Men", "Sam Howard"],
+    ["Roosterettes", "Mal Draper, with Andy and Cat"]
   ],
 
   /* Parents' questions on the Juniors page. DRAFT for the Junior VP to check.
@@ -135,12 +134,12 @@ window.CLUB = {
   shop: {
     url: "",
     items: [
-      { name: "Club hoodie", price: "$65", sizes: "Adults S to 3XL, kids 6 to 14", colour: "red" },
-      { name: "Club polo", price: "$45", sizes: "Adults S to 3XL", colour: "paper" },
-      { name: "Beanie", price: "$25", sizes: "One size", colour: "black" },
-      { name: "Kids' training tee", price: "$25", sizes: "Kids 4 to 14", colour: "red" },
-      { name: "Footy socks", price: "$15", sizes: "Kids and adults", colour: "black" },
-      { name: "Stubby holder", price: "$10", sizes: "One size", colour: "paper" }
+      { name: "Club hoodie", price: "$65", sizes: "Adults S to 3XL, kids 6 to 14" },
+      { name: "Club polo", price: "$45", sizes: "Adults S to 3XL" },
+      { name: "Beanie", price: "$25", sizes: "One size" },
+      { name: "Kids' training tee", price: "$25", sizes: "Kids 4 to 14" },
+      { name: "Footy socks", price: "$15", sizes: "Kids and adults" },
+      { name: "Stubby holder", price: "$10", sizes: "One size" }
     ],
     how: [
       ["Pay", "Online through the club's store, or at the Chook Pen."],
@@ -155,13 +154,13 @@ window.CLUB = {
   },
 
   programs: [
-    { key: "men", title: "Senior Men", sub: "Saturdays, Black Diamond Men's Plate", photo: "img/photos/men-ruck.jpg",
+    { key: "men", title: "Senior Men", sub: "Saturdays, Black Diamond Men's Plate",
       text: "Sam Howard is coaching in 2027 and he's after players, whether you've played for years or never at all.", link: "#/join" },
-    { key: "women", title: "Roosterettes", sub: "Saturdays, Black Diamond Women's Plate", photo: "img/photos/women-tackle.jpg",
+    { key: "women", title: "Roosterettes", sub: "Saturdays, Black Diamond Women's Plate",
       text: "Mal Draper coaches the women again in 2027, with Andy and Cat helping. No experience needed.", link: "#/join" },
-    { key: "juniors", title: "Junior teams", sub: "Sundays, Under 10s, Under 12s and Under 13 girls", photo: "img/photos/junior-girls.jpg",
+    { key: "juniors", title: "Junior teams", sub: "Sundays, Under 10s, Under 12s and Under 13 girls",
       text: "Our junior sides play other Hunter clubs on Sundays. New this year is an Under 13s girls team.", link: "#/juniors" },
-    { key: "auskick", title: "Auskick and Superkick", sub: "Thursdays 5 to 6pm, ages 5 to 12", photo: "img/photos/juniors-medals.jpg",
+    { key: "auskick", title: "Auskick and Superkick", sub: "Thursdays 5 to 6pm, ages 5 to 12",
       text: "$100 for 15 sessions. Superkick is new for 7 to 12 year olds: tackle-free, small teams, lots of the ball.", link: "#/juniors" }
   ],
 
@@ -235,7 +234,7 @@ window.CLUB = {
         "Congratulations Mal, and welcome to Andy and Cat, who'll be helping him coach the Roosterettes in 2027.",
         "If you've ever thought about giving footy a go, send us a message. No experience needed, and we'll post training dates for the new year soon."
       ] },
-    { slug: "auskick-rego", date: "2026-12-04", tag: "Juniors", photo: "img/photos/juniors-medals.jpg", alt: "A junior team wearing medals, with the rooster mascot",
+    { slug: "auskick-rego", date: "2026-12-04", tag: "Juniors",
       title: "Auskick and Superkick rego is open",
       body: [
         "Auskick and Superkick registrations for 2027 are open.",
